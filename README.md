@@ -13,11 +13,12 @@ College medical systems often struggle with fraudulent medical leaves, fragmente
 
 | Name | Registration Number |
 | :--- | :--- |
-| **Aditya Singh** | 24BCE10249 |
+| **RUDR DEV TIWARI** (Project Lead) | 24BAI10282 |
 | **Raunak Rai** | 24BCE11366 |
-| **Gauri Nandwana** | 24BCE10245 |
-| **Priyamwada Tiwari** | 24BCE11480 |
-| **Ronit Mehta** | 23BCE10513 |
+| **Atharv Gupta** | 24MIM10253 |
+| **Ayush Tiwari** | 24BAI10883 |
+| **Aastha Giri** | 24BAI10934 |
+| **Yashwardhan Chaturvedi** | 24BEY10094 |
 
 ---
 
@@ -58,8 +59,9 @@ To run **VIT Health Sync** on your local machine, follow these steps:
 
 1. **Clone the Repository**
    ```Terminal
-   git clone https://github.com/aawwdi/VIT-HEALTH-SYNC 
-   cd vit-health-sync```
+   git clone https://github.com/rudrdevtiwari/VIT-HEALTH-SYNC.git
+   cd VIT-HEALTH-SYNC
+   ```
 
 2.**Install Dependencies**
    ```Terminal
@@ -85,7 +87,7 @@ For the project exhibition, use the following credentials to test different user
 ### **Students & Linked Accounts**
 | Student Name | Reg No | Password | Parent Email | Proctor ID |
 | :--- | :--- | :--- | :--- | :--- |
-| **Aditya Singh** | 24BCE10249 | 12345 | gargn3250@gmail.com | 26BCE4078 |
+| **RUDR DEV TIWARI** | 24BAI10282 | 12345 | tiwari.rudr.parent@gmail.com | 26BCE4078 |
 | **Riya Kapoor** | 24BCE10301 | 12345 | kapoor.riya.parent@gmail.com | 26BCE4078 |
 | **Karan Mehta** | 24BCE10312 | 12345 | mehta.karan.parent@gmail.com | 26BCE4080 |
 | **Ishita Sharma** | 24BCE10323 | 12345 | sharma.ishita.parent@gmail.com | 26BCE4080 |

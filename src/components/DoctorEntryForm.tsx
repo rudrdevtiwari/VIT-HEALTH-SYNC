@@ -113,7 +113,7 @@ export default function DoctorEntryForm({ onLogCreated }: { onLogCreated?: () =>
                   value={formData.studentId}
                   onChange={handleChange}
                   type="text"
-                  placeholder="e.g. 24BCE10249"
+                  placeholder="e.g. 24BAI10282"
                   className={`w-full pl-9 pr-10 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm font-mono uppercase transition-colors ${
                     studentFound === true ? 'border-green-400 bg-green-50' :
                     studentFound === false ? 'border-red-400 bg-red-50' :

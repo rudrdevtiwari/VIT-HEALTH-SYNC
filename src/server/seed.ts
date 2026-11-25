@@ -23,17 +23,17 @@ export const seedDatabase = async () => {
     await User.create({ name: 'Dr. Gauri Nandwana', role: 'doctor', empId: '24BCE10245', password: hashedPassword });
 
     // ─── STUDENTS & PARENTS ──────────────────────────────────────────────
-    // 1. Aditya Singh
+    // 1. RUDR DEV TIWARI
     await User.create({
-      name: 'Aditya Singh', role: 'student',
-      regNo: '24BCE10249', block: 'Block-1',
+      name: 'RUDR DEV TIWARI', role: 'student',
+      regNo: '24BAI10282', block: 'Block-1',
       dob: '2006-12-24', assignedProctor: '26BCE4078',
       password: hashedPassword
     });
     await User.create({
-      name: 'Neha Garg', role: 'parent',
-      email: 'gargn3250@gmail.com',
-      linkedStudent: '24BCE10249',
+      name: 'Parent of Rudr Dev Tiwari', role: 'parent',
+      email: 'tiwari.rudr.parent@gmail.com',
+      linkedStudent: '24BAI10282',
       password: hashedPassword
     });
 
@@ -116,7 +116,7 @@ export const seedDatabase = async () => {
 
     // Jaundice outbreak in Block-1 (3 cases → triggers alert)
     await HealthLog.create({
-      studentId: '24BCE10249', studentName: 'Aditya Singh', studentBlock: 'Block-1',
+      studentId: '24BAI10282', studentName: 'RUDR DEV TIWARI', studentBlock: 'Block-1',
       illness: 'Jaundice',
       diagnosis: 'Yellow sclera, nausea, fatigue. Bilirubin elevated.',
       prescription: 'Avoid fatty foods, bed rest, oral hydration.',

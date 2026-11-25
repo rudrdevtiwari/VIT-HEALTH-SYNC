@@ -83,7 +83,7 @@ export default function LoginComponents({ onLogin }: LoginProps) {
                 <label className="block text-sm font-medium text-slate-700 mb-1">Registration Number</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. 24BCE10249" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  <input required type="text" placeholder="e.g. 24BAI10282" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
                 </div>
               </div>
               <div>
@@ -128,7 +128,7 @@ export default function LoginComponents({ onLogin }: LoginProps) {
                 <label className="block text-sm font-medium text-slate-700 mb-1">Student Registration No.</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. 24BCE10249" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none uppercase" />
+                  <input required type="text" placeholder="e.g. 24BAI10282" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none uppercase" />
                 </div>
               </div>
               <div>
