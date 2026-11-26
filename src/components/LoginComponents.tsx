@@ -184,9 +184,6 @@ export default function LoginComponents({ onLogin }: LoginProps) {
           {/* ── Admin ── */}
           {activeTab === 'admin' && (
             <form onSubmit={(e) => handleLogin(e, 'admin')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
-              <div className="p-3 bg-purple-50 border border-purple-100 rounded-lg text-xs text-purple-700 font-medium">
-                Admin Central: Manage, edit, and audit students, faculty, doctors, parent records, and campus-wide medical logs.
-              </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Admin ID / Email</label>
                 <div className="relative">
