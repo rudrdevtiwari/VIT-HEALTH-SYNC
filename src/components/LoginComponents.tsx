@@ -227,13 +227,9 @@ export default function LoginComponents({ onLogin }: LoginProps) {
                 <span className="text-slate-500">Campus Health Center:</span>
                 <span className="font-semibold text-slate-800">Ext. 4100 / 4101</span>
               </div>
-              <div className="flex justify-between items-center py-1 border-b border-slate-50">
+              <div className="flex justify-between items-center py-1">
                 <span className="text-slate-500">24x7 Ambulance:</span>
                 <span className="font-semibold text-red-600">+91 755 000 1122</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-slate-500">Proctor Office (Leaves):</span>
-                <span className="font-semibold text-slate-800">proctor.leaves@vitbhopal.ac.in</span>
               </div>
             </div>
           </div>
