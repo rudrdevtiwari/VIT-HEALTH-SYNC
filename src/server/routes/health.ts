@@ -63,7 +63,7 @@ router.get('/', protect(), async (req: AuthRequest, res) => {
 });
 
 // Doctor Only: Outbreak trend analysis for the last 7 days
-router.get('/analytics/outbreak', protect(['doctor', 'parent']), async (req: AuthRequest, res) => {
+router.get('/analytics/outbreak', protect(['doctor', 'parent', 'admin']), async (req: AuthRequest, res) => {
   try {
     const THRESHOLD = 3;
     const sevenDaysAgo = new Date();

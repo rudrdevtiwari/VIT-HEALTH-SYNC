@@ -90,7 +90,7 @@ export default function AdminDashboard() {
       }
     } catch (err: any) {
       console.error('Admin fetch error:', err);
-      toast.error('Failed to load admin data');
+      toast.error(err.message || 'Failed to load admin data. Please ensure you are logged in as Admin.');
     } finally {
       setLoading(false);
     }
