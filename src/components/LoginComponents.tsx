@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { User, Lock, Mail, Calendar, Stethoscope, GraduationCap, Users, BookOpen, ShieldCheck } from 'lucide-react';
+import {
+  User, Lock, Mail, Calendar, Stethoscope, GraduationCap,
+  Users, BookOpen, ShieldCheck, ArrowRight, ArrowLeft, LogIn,
+  Activity, ShieldAlert, PhoneCall, Sparkles
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -7,8 +11,10 @@ interface LoginProps {
   onLogin: (role: string) => void;
 }
 
+type RoleType = 'student' | 'doctor' | 'parent' | 'faculty' | 'admin';
+
 export default function LoginComponents({ onLogin }: LoginProps) {
-  const [activeTab, setActiveTab] = useState<'student' | 'doctor' | 'parent' | 'faculty' | 'admin'>('student');
+  const [selectedRole, setSelectedRole] = useState<RoleType | null>(null);
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent, role: string) => {
@@ -20,10 +26,9 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       let response: Response;
 
       if (role === 'parent') {
-        // Parent login: regNo + email + dob (dob acts as the authentication key)
-        const regNo     = (inputs[0] as HTMLInputElement).value.trim().toUpperCase();
-        const email     = (inputs[1] as HTMLInputElement).value.trim();
-        const dob       = (inputs[2] as HTMLInputElement).value; // YYYY-MM-DD from date input
+        const regNo = (inputs[0] as HTMLInputElement).value.trim().toUpperCase();
+        const email = (inputs[1] as HTMLInputElement).value.trim();
+        const dob   = (inputs[2] as HTMLInputElement).value; // YYYY-MM-DD
 
         response = await fetch('/api/auth/parent-login', {
           method: 'POST',
@@ -55,16 +60,75 @@ export default function LoginComponents({ onLogin }: LoginProps) {
     }
   };
 
-  const tabCls = (tab: string) =>
-    `flex-1 flex items-center justify-center py-2 px-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
-      activeTab === tab ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-    }`;
+  const portalBoxes: {
+    id: RoleType;
+    title: string;
+    description: string;
+    topBorder: string;
+    textColor: string;
+    btnBg: string;
+    iconBg: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'student',
+      title: 'Student',
+      description: 'Medical logs, prescriptions & leave applications',
+      topBorder: 'border-t-4 border-blue-500',
+      textColor: 'text-blue-600',
+      btnBg: 'bg-blue-600 hover:bg-blue-700',
+      iconBg: 'bg-blue-50 text-blue-600',
+      icon: <GraduationCap className="w-8 h-8" />
+    },
+    {
+      id: 'doctor',
+      title: 'Doctor',
+      description: 'Clinical entries, leave checks & outbreak alerts',
+      topBorder: 'border-t-4 border-emerald-500',
+      textColor: 'text-emerald-600',
+      btnBg: 'bg-emerald-600 hover:bg-emerald-700',
+      iconBg: 'bg-emerald-50 text-emerald-600',
+      icon: <Stethoscope className="w-8 h-8" />
+    },
+    {
+      id: 'faculty',
+      title: 'Faculty / Proctor',
+      description: 'Academic approval for verified medical leaves',
+      topBorder: 'border-t-4 border-amber-500',
+      textColor: 'text-amber-600',
+      btnBg: 'bg-amber-600 hover:bg-amber-700',
+      iconBg: 'bg-amber-50 text-amber-600',
+      icon: <BookOpen className="w-8 h-8" />
+    },
+    {
+      id: 'parent',
+      title: 'Parent',
+      description: 'Real-time student recovery & leave tracking',
+      topBorder: 'border-t-4 border-green-600',
+      textColor: 'text-green-600',
+      btnBg: 'bg-green-600 hover:bg-green-700',
+      iconBg: 'bg-green-50 text-green-600',
+      icon: <Users className="w-8 h-8" />
+    },
+    {
+      id: 'admin',
+      title: 'Administrator',
+      description: 'University-wide user management & data auditing',
+      topBorder: 'border-t-4 border-purple-600',
+      textColor: 'text-purple-600',
+      btnBg: 'bg-purple-600 hover:bg-purple-700',
+      iconBg: 'bg-purple-50 text-purple-600',
+      icon: <ShieldCheck className="w-8 h-8" />
+    }
+  ];
 
-  return (
-    <div className="min-h-[80vh] flex items-center justify-center">
-      <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
+  // ─── VIEW 1: VTOP-STYLE CLICKABLE BOXES ─────────────────────────────────────
+  if (!selectedRole) {
+    return (
+      <div className="max-w-7xl mx-auto space-y-8 py-4 animate-in fade-in duration-300">
+        {/* Banner Section */}
+        <div className="text-center space-y-2">
+          <div className="flex justify-center mb-3">
             <div className="p-3 bg-white border border-slate-100 rounded-2xl shadow-sm inline-flex items-center justify-center">
               <img
                 src="/vit-bhopal-logo.png"
@@ -73,132 +137,335 @@ export default function LoginComponents({ onLogin }: LoginProps) {
               />
             </div>
           </div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight">VIT Health Sync</h1>
-          <p className="text-slate-500 text-xs mt-1 font-medium">Digital Medical & Leave Surveillance · VIT Bhopal</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1a56db] tracking-tight">
+            VIT Bhopal Health Sync translates to &ldquo;Centralized Digital Health on TOP&rdquo;
+          </h1>
+          <p className="text-slate-600 text-xs sm:text-sm max-w-3xl mx-auto leading-relaxed">
+            A digital initiative by the institute facilitating Students, Doctors, Faculty, Parents, and Administrators
+            to access and process Medical Logs, Authenticated Leaves, and Health Surveillance at one common platform.
+          </p>
         </div>
 
-        <div className="flex p-1 bg-slate-100 rounded-lg mb-8 overflow-x-auto">
-          <button onClick={() => setActiveTab('student')} className={tabCls('student')}><GraduationCap className="w-4 h-4 mr-1" /> Student</button>
-          <button onClick={() => setActiveTab('doctor')}  className={tabCls('doctor')}><Stethoscope className="w-4 h-4 mr-1" /> Doctor</button>
-          <button onClick={() => setActiveTab('parent')}  className={tabCls('parent')}><Users className="w-4 h-4 mr-1" /> Parent</button>
-          <button onClick={() => setActiveTab('faculty')} className={tabCls('faculty')}><BookOpen className="w-4 h-4 mr-1" /> Faculty</button>
-          <button onClick={() => setActiveTab('admin')}   className={tabCls('admin')}><ShieldCheck className="w-4 h-4 mr-1" /> Admin</button>
+        {/* 5 Clickable VTOP-Style Category Boxes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {portalBoxes.map((box) => (
+            <div
+              key={box.id}
+              onClick={() => setSelectedRole(box.id)}
+              className={`bg-white rounded-lg p-5 shadow-sm hover:shadow-xl transition-all duration-200 cursor-pointer border border-slate-100 ${box.topBorder} flex flex-col justify-between group hover:-translate-y-1`}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className={`p-3 rounded-2xl ${box.iconBg} transition-transform group-hover:scale-110 duration-200`}>
+                  {box.icon}
+                </div>
+                <div className="text-right">
+                  <span className={`text-base font-bold ${box.textColor} block`}>
+                    {box.title}
+                  </span>
+                  <div className="flex justify-end mt-2">
+                    <div className={`w-9 h-9 rounded-lg ${box.btnBg} text-white flex items-center justify-center shadow-sm transition-transform group-hover:translate-x-1`}>
+                      <LogIn className="w-4 h-4" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-3">
+                <p className="text-[11px] text-slate-500 leading-tight">
+                  {box.description}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
 
+        {/* Bottom Section: Spotlight & Help Information */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
+          {/* Spotlight Card */}
+          <div className="lg:col-span-2 bg-white rounded-lg border-t-2 border-[#7a1c32] shadow-sm p-5 border border-slate-100">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+              <span className="font-bold text-sm text-[#7a1c32] uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" />
+                Spotlight
+              </span>
+              <span className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer">Official Notices</span>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-700">
+              <div className="flex items-start space-x-2">
+                <span className="text-amber-500 font-bold mt-0.5">⚡</span>
+                <p>
+                  <strong>ANTI-FRAUD MEDICAL VERIFICATION:</strong> All academic medical leaves require prior certified digital verification by campus doctors to eliminate forged paper clinic certificates.
+                </p>
+              </div>
+
+              <div className="flex items-start space-x-2">
+                <span className="text-amber-500 font-bold mt-0.5">⚡</span>
+                <p>
+                  <strong>AUTOMATED OUTBREAK SURVEILLANCE:</strong> Real-time epidemiological monitoring actively checks disease frequency across hostel blocks (Block-1, Block-2, Block-3).
+                </p>
+              </div>
+
+              <div className="flex items-start space-x-2">
+                <span className="text-amber-500 font-bold mt-0.5">⚡</span>
+                <p>
+                  <strong>PARENTAL TRANSPARENCY:</strong> Parents can view their child&apos;s treatment progress, prescribed medications, and approved leave statuses with secure 3-factor authentication.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Help & Emergency Helpline */}
+          <div className="bg-white rounded-lg border-t-2 border-blue-600 shadow-sm p-5 border border-slate-100 space-y-3">
+            <div className="flex items-center space-x-2 text-blue-700 font-bold text-sm border-b border-slate-100 pb-2">
+              <PhoneCall className="w-4 h-4" />
+              <span>Campus Health Helpline</span>
+            </div>
+
+            <div className="text-xs text-slate-600 space-y-2">
+              <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                <span className="text-slate-500">Campus Health Center:</span>
+                <span className="font-semibold text-slate-800">Ext. 4100 / 4101</span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                <span className="text-slate-500">24x7 Ambulance:</span>
+                <span className="font-semibold text-red-600">+91 755 000 1122</span>
+              </div>
+              <div className="flex justify-between items-center py-1">
+                <span className="text-slate-500">Proctor Office (Leaves):</span>
+                <span className="font-semibold text-slate-800">proctor.leaves@vitbhopal.ac.in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── VIEW 2: CREDENTIALS FORM FOR SELECTED CATEGORY ─────────────────────────
+  const activeBox = portalBoxes.find((b) => b.id === selectedRole);
+
+  return (
+    <div className="min-h-[75vh] flex items-center justify-center py-6 animate-in fade-in duration-300">
+      <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 w-full max-w-md relative">
+        {/* Back Button */}
+        <button
+          onClick={() => setSelectedRole(null)}
+          className="flex items-center space-x-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors mb-4 group"
+        >
+          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+          <span>Back to All Portals</span>
+        </button>
+
+        {/* Card Header with Logo & Selected Role */}
+        <div className="text-center mb-6">
+          <div className="flex justify-center mb-3">
+            <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-xl shadow-sm inline-flex items-center justify-center">
+              <img
+                src="/vit-bhopal-logo.png"
+                alt="VIT Bhopal Logo"
+                className="h-12 w-auto object-contain"
+              />
+            </div>
+          </div>
+          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-1 bg-slate-100">
+            <span className={activeBox?.textColor}>{activeBox?.title} Portal</span>
+          </div>
+          <h2 className="text-xl font-black text-slate-800 tracking-tight">Login Credentials</h2>
+          <p className="text-slate-500 text-xs mt-0.5">Please enter your verified institutional credentials</p>
+        </div>
+
+        {/* Form per Category */}
         <div className="space-y-4">
           {/* ── Student ── */}
-          {activeTab === 'student' && (
-            <form onSubmit={(e) => handleLogin(e, 'student')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
+          {selectedRole === 'student' && (
+            <form onSubmit={(e) => handleLogin(e, 'student')} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Registration Number</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. 24BAI10282" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. 24BAI10282"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none uppercase font-mono text-sm"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="password" placeholder="••••••••" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  <input
+                    required
+                    type="password"
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  />
                 </div>
               </div>
-              <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Login as Student</button>
+              <button
+                type="submit"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6 shadow"
+              >
+                Login as Student
+              </button>
             </form>
           )}
 
           {/* ── Doctor ── */}
-          {activeTab === 'doctor' && (
-            <form onSubmit={(e) => handleLogin(e, 'doctor')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
+          {selectedRole === 'doctor' && (
+            <form onSubmit={(e) => handleLogin(e, 'doctor')} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Employee ID</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Doctor Employee ID</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. 24BCE10245" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. 24BCE10245"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none uppercase font-mono text-sm"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="password" placeholder="••••••••" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  <input
+                    required
+                    type="password"
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                  />
                 </div>
               </div>
-              <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Login as Doctor</button>
+              <button
+                type="submit"
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6 shadow"
+              >
+                Login as Doctor
+              </button>
+            </form>
+          )}
+
+          {/* ── Faculty / Proctor ── */}
+          {selectedRole === 'faculty' && (
+            <form onSubmit={(e) => handleLogin(e, 'faculty')} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Faculty / Proctor ID</label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. 26BCE4078"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none uppercase font-mono text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <input
+                    required
+                    type="password"
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6 shadow"
+              >
+                Login as Faculty / Proctor
+              </button>
             </form>
           )}
 
           {/* ── Parent ── */}
-          {activeTab === 'parent' && (
-            <form onSubmit={(e) => handleLogin(e, 'parent')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
-              <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-lg text-xs text-indigo-700 font-medium">
-                Enter your child's Reg No, your registered email, and your child's Date of Birth to access the Parent Portal.
-              </div>
+          {selectedRole === 'parent' && (
+            <form onSubmit={(e) => handleLogin(e, 'parent')} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Student Registration No.</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. 24BAI10282" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none uppercase" />
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. 24BAI10282"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none uppercase font-mono text-sm"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Parent Registered Email</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="email" placeholder="parent@example.com" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+                  <input
+                    required
+                    type="email"
+                    placeholder="e.g. tiwari.rudr.parent@gmail.com"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Student Date of Birth</label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="date" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+                  <input
+                    required
+                    type="date"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
+                  />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">This acts as your access key. Format: DD/MM/YYYY</p>
+                <p className="text-[11px] text-slate-400 mt-1">3-factor student verification access key</p>
               </div>
-              <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Access Parent Portal</button>
-            </form>
-          )}
-
-          {/* ── Faculty ── */}
-          {activeTab === 'faculty' && (
-            <form onSubmit={(e) => handleLogin(e, 'faculty')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Faculty ID</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. 26BCE4078" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="password" placeholder="••••••••" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-                </div>
-              </div>
-              <button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Login as Faculty</button>
+              <button
+                type="submit"
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6 shadow"
+              >
+                Access Parent Portal
+              </button>
             </form>
           )}
 
           {/* ── Admin ── */}
-          {activeTab === 'admin' && (
-            <form onSubmit={(e) => handleLogin(e, 'admin')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
+          {selectedRole === 'admin' && (
+            <form onSubmit={(e) => handleLogin(e, 'admin')} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Admin ID / Email</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="text" placeholder="e.g. ADMIN01" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+                  <input
+                    required
+                    type="text"
+                    placeholder="e.g. ADMIN01"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input required type="password" placeholder="••••••••" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+                  <input
+                    required
+                    type="password"
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none"
+                  />
                 </div>
               </div>
-              <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Login as Admin</button>
+              <button
+                type="submit"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6 shadow"
+              >
+                Login as Administrator
+              </button>
             </form>
           )}
         </div>
