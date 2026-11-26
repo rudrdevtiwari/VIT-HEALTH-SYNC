@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
-  role: { type: String, enum: ['student', 'doctor', 'faculty', 'parent'], required: true },
+  role: { type: String, enum: ['student', 'doctor', 'faculty', 'parent', 'admin'], required: true },
   password: { type: String, required: true },
   // Student-specific
   regNo: { type: String, unique: true, sparse: true },

@@ -77,6 +77,16 @@ the web app is ready to run
 ## 🔑 Test Login Credentials
 For the project exhibition, use the following credentials to test different user roles and the approval workflow:
 
+### **System Administrator (Superuser)**
+| Name | Admin ID / Email | Password | Role |
+| :--- | :--- | :--- | :--- |
+| **System Administrator** | `ADMIN01` or `admin@vit.ac.in` | `12345` | Global governance, edit/add/delete any user or medical record |
+
+### **Doctors**
+| Name | Employee ID | Password |
+| :--- | :--- | :--- |
+| Dr. Gauri Nandwana | 24BCE10245 | 12345 |
+
 ### **Proctors (Faculty)**
 | Name | Employee ID | Password |
 | :--- | :--- | :--- |

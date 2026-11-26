@@ -6,6 +6,20 @@ export const seedDatabase = async () => {
   try {
     const userCount = await User.countDocuments();
     if (userCount > 0) {
+      // Ensure admin exists even if DB was already seeded
+      const adminExists = await User.findOne({ role: 'admin' });
+      if (!adminExists) {
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash('12345', salt);
+        await User.create({
+          name: 'System Administrator',
+          role: 'admin',
+          empId: 'ADMIN01',
+          email: 'admin@vit.ac.in',
+          password: hashedPassword
+        });
+        console.log('Admin account created: ADMIN01 / 12345');
+      }
       console.log('Database already seeded.');
       return;
     }
@@ -13,6 +27,15 @@ export const seedDatabase = async () => {
     console.log('Seeding database with test identities...');
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash('12345', salt);
+
+    // ─── ADMIN ────────────────────────────────────────────────────────────
+    await User.create({
+      name: 'System Administrator',
+      role: 'admin',
+      empId: 'ADMIN01',
+      email: 'admin@vit.ac.in',
+      password: hashedPassword
+    });
 
     // ─── PROCTORS / FACULTY ───────────────────────────────────────────────
     await User.create({ name: 'Prof. Sandeep Moonga',  role: 'faculty', empId: '26BCE4078', password: hashedPassword });

@@ -16,6 +16,7 @@ router.post('/login', async (req, res) => {
     if (role === 'student') query.regNo = identifier;
     else if (role === 'doctor' || role === 'faculty') query.empId = identifier;
     else if (role === 'parent') query.email = identifier;
+    else if (role === 'admin') query.$or = [{ empId: identifier }, { email: identifier }, { name: identifier }];
 
     const user = await User.findOne(query);
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });

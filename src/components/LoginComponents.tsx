@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Lock, Mail, Calendar, Stethoscope, GraduationCap, Users, BookOpen } from 'lucide-react';
+import { User, Lock, Mail, Calendar, Stethoscope, GraduationCap, Users, BookOpen, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -8,7 +8,7 @@ interface LoginProps {
 }
 
 export default function LoginComponents({ onLogin }: LoginProps) {
-  const [activeTab, setActiveTab] = useState<'student' | 'doctor' | 'parent' | 'faculty'>('student');
+  const [activeTab, setActiveTab] = useState<'student' | 'doctor' | 'parent' | 'faculty' | 'admin'>('student');
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent, role: string) => {
@@ -73,6 +73,7 @@ export default function LoginComponents({ onLogin }: LoginProps) {
           <button onClick={() => setActiveTab('doctor')}  className={tabCls('doctor')}><Stethoscope className="w-4 h-4 mr-1" /> Doctor</button>
           <button onClick={() => setActiveTab('parent')}  className={tabCls('parent')}><Users className="w-4 h-4 mr-1" /> Parent</button>
           <button onClick={() => setActiveTab('faculty')} className={tabCls('faculty')}><BookOpen className="w-4 h-4 mr-1" /> Faculty</button>
+          <button onClick={() => setActiveTab('admin')}   className={tabCls('admin')}><ShieldCheck className="w-4 h-4 mr-1" /> Admin</button>
         </div>
 
         <div className="space-y-4">
@@ -168,6 +169,30 @@ export default function LoginComponents({ onLogin }: LoginProps) {
                 </div>
               </div>
               <button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Login as Faculty</button>
+            </form>
+          )}
+
+          {/* ── Admin ── */}
+          {activeTab === 'admin' && (
+            <form onSubmit={(e) => handleLogin(e, 'admin')} className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
+              <div className="p-3 bg-purple-50 border border-purple-100 rounded-lg text-xs text-purple-700 font-medium">
+                Admin Central: Manage, edit, and audit students, faculty, doctors, parent records, and campus-wide medical logs.
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Admin ID / Email</label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <input required type="text" placeholder="e.g. ADMIN01" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <input required type="password" placeholder="••••••••" className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+                </div>
+              </div>
+              <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-lg font-medium transition-colors mt-6">Login as Admin</button>
             </form>
           )}
         </div>

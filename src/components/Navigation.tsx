@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, ShieldAlert, Users, Stethoscope, LogOut } from 'lucide-react';
+import { Activity, ShieldAlert, Users, Stethoscope, LogOut, ShieldCheck } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -76,6 +76,21 @@ export default function Navigation({ userRole, setUserRole }: NavigationProps) {
                 <span className="hidden sm:inline">
                   {userRole === 'parent' ? 'Parent Portal' : 'Faculty Portal'}
                 </span>
+              </Link>
+            )}
+
+            {userRole === 'admin' && (
+              <Link
+                to="/admin"
+                className={cn(
+                  'flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                  location.pathname === '/admin'
+                    ? 'bg-blue-700 text-white'
+                    : 'text-blue-100 hover:bg-blue-500 hover:text-white'
+                )}
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span className="hidden sm:inline">Admin Central</span>
               </Link>
             )}
 

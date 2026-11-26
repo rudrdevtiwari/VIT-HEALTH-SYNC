@@ -7,6 +7,7 @@ import { connectDB } from './src/server/db.ts';
 import authRoutes from './src/server/routes/auth.ts';
 import healthRoutes from './src/server/routes/health.ts';
 import leaveRoutes from './src/server/routes/leave.ts';
+import adminRoutes from './src/server/routes/admin.ts';
 import { seedDatabase } from './src/server/seed.ts';
 
 dotenv.config();
@@ -26,6 +27,7 @@ async function startServer() {
   app.use('/api/auth', authRoutes);
   app.use('/api/health', healthRoutes);
   app.use('/api/leave', leaveRoutes);
+  app.use('/api/admin', adminRoutes);
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== 'production') {
