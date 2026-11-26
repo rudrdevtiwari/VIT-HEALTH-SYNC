@@ -241,6 +241,59 @@ export default function StudentDashboard() {
                 </div>
               </div>
 
+              {/* Official Digital Prescription Banner */}
+              <div className="p-6 bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-blue-50/80 border-b border-emerald-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm tracking-tight">
+                      Rx
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                        Doctor&apos;s Digital Prescription & Medical Orders
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Official campus medical record · {activeLog.timeline?.find((t: any) => t.type === 'doctor_entry')?.author || 'Certified Medical Officer'}
+                      </p>
+                    </div>
+                  </div>
+                  {activeLog.expectedDuration && (
+                    <span className="px-3 py-1 bg-white border border-emerald-200 text-emerald-800 rounded-full text-xs font-semibold shadow-sm w-fit">
+                      Recommended Rest: {activeLog.expectedDuration}
+                    </span>
+                  )}
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border border-emerald-200/80 shadow-sm space-y-3">
+                  <div>
+                    <h4 className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-1">
+                      Prescribed Medications & Dosage:
+                    </h4>
+                    <p className="text-sm font-mono text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-100 leading-relaxed font-semibold">
+                      {activeLog.prescription || 'No specific medication recorded.'}
+                    </p>
+                  </div>
+
+                  {activeLog.symptoms && activeLog.symptoms.length > 0 && (
+                    <div>
+                      <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        Recorded Symptoms:
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeLog.symptoms.map((symptom: string, idx: number) => (
+                          <span
+                            key={idx}
+                            className="bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                          >
+                            • {symptom}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div>
                   <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Treatment Timeline</h3>
@@ -494,6 +547,14 @@ export default function StudentDashboard() {
                       </span>
                     </div>
                   </div>
+                  {log.prescription && (
+                    <div className="mb-4 bg-emerald-50/80 border border-emerald-100 p-3.5 rounded-xl">
+                      <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block mb-1">
+                        Doctor&apos;s Prescribed Medication (Rx):
+                      </span>
+                      <p className="text-xs font-mono font-medium text-emerald-950">{log.prescription}</p>
+                    </div>
+                  )}
                   {log.leaveStatus && log.leaveStatus !== 'none' && (
                     <div className="mb-4 inline-flex items-center text-sm font-medium text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
                       <Calendar className="w-4 h-4 mr-2 text-teal-600" />
