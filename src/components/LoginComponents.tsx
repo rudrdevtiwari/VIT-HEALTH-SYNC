@@ -26,7 +26,7 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       let response: Response;
 
       if (role === 'parent') {
-        const regNo = (inputs[0] as HTMLInputElement).value.trim().toUpperCase();
+        const regNo = (inputs[0] as HTMLInputElement).value.trim();
         const email = (inputs[1] as HTMLInputElement).value.trim();
         const dob   = (inputs[2] as HTMLInputElement).value; // YYYY-MM-DD
 
