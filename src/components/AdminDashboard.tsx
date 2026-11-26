@@ -266,13 +266,18 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 rounded-2xl p-6 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <span className="bg-purple-500/30 text-purple-100 px-3 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-purple-400/30">Superuser</span>
-            <span className="text-xs text-purple-200">System Admin Control Center</span>
+        <div className="flex items-center space-x-4">
+          <div className="bg-white p-2 rounded-xl shadow-md hidden sm:block shrink-0">
+            <img src="/vit-bhopal-logo.png" alt="VIT Bhopal" className="h-10 w-auto object-contain" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight mt-1">VIT-HEALTH Administration</h1>
-          <p className="text-purple-100 text-sm mt-1">Universal governance across Students, Doctors, Faculty, Parents, and Campus Medical Surveillance.</p>
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className="bg-purple-500/30 text-purple-100 px-3 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-purple-400/30">Superuser</span>
+              <span className="text-xs text-purple-200">System Admin Control Center</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">VIT Bhopal Health Administration</h1>
+            <p className="text-purple-100 text-sm mt-1">Universal governance across Students, Doctors, Faculty, Parents, and Campus Medical Surveillance.</p>
+          </div>
         </div>
         <div className="flex items-center space-x-3">
           <button

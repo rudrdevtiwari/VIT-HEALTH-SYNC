@@ -27,10 +27,28 @@ export default function Navigation({ userRole, setUserRole }: NavigationProps) {
     <nav className="bg-blue-600 text-white shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center space-x-3">
-            <ShieldAlert className="w-8 h-8 text-red-400" />
-            <span className="font-bold text-xl tracking-tight">VIT-HEALTH</span>
-          </div>
+          <Link to="/" className="flex items-center space-x-3 group">
+            <div className="bg-white px-2.5 py-1 rounded-lg shadow-sm flex items-center justify-center">
+              <img
+                src="/vit-bhopal-logo.png"
+                alt="VIT Bhopal Logo"
+                className="h-8 w-auto object-contain"
+              />
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-center space-x-1.5">
+                <span className="font-extrabold text-lg tracking-tight text-white group-hover:text-blue-100 transition-colors">
+                  HEALTH SYNC
+                </span>
+                <span className="bg-blue-800 text-blue-200 text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wide uppercase">
+                  Bhopal
+                </span>
+              </div>
+              <span className="text-[10px] text-blue-100 font-medium tracking-wider -mt-0.5">
+                Medical & Leave Surveillance
+              </span>
+            </div>
+          </Link>
           <div className="flex space-x-4 items-center">
             {userRole === 'student' && (
               <Link

@@ -64,8 +64,17 @@ export default function LoginComponents({ onLogin }: LoginProps) {
     <div className="min-h-[80vh] flex items-center justify-center">
       <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-slate-800">VIT-HEALTH Login</h1>
-          <p className="text-slate-500 text-sm mt-2">Select your portal to continue</p>
+          <div className="flex justify-center mb-4">
+            <div className="p-3 bg-white border border-slate-100 rounded-2xl shadow-sm inline-flex items-center justify-center">
+              <img
+                src="/vit-bhopal-logo.png"
+                alt="VIT Bhopal Logo"
+                className="h-16 w-auto object-contain"
+              />
+            </div>
+          </div>
+          <h1 className="text-2xl font-black text-slate-800 tracking-tight">VIT Health Sync</h1>
+          <p className="text-slate-500 text-xs mt-1 font-medium">Digital Medical & Leave Surveillance · VIT Bhopal</p>
         </div>
 
         <div className="flex p-1 bg-slate-100 rounded-lg mb-8 overflow-x-auto">
