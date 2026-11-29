@@ -105,24 +105,34 @@ export default function GatePassVerification() {
 
               {/* Dual Authority Approval Badges */}
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl">
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase block mb-1">
-                    1. Doctor Verified
-                  </span>
-                  <span className="text-emerald-950 font-semibold text-[11px] block">
-                    Campus Health Center
-                  </span>
-                  <span className="text-[10px] text-emerald-700">Medical Legitimacy Confirmed</span>
+                <div className="p-3 bg-emerald-50/60 border border-emerald-300 rounded-xl flex items-start space-x-2.5">
+                  <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-emerald-800 uppercase block leading-tight">
+                      1. Doctor Verified
+                    </span>
+                    <span className="text-emerald-950 font-bold text-[11px] block mt-0.5">
+                      Campus Health Center
+                    </span>
+                    <span className="text-[9.5px] text-emerald-700">Medical Clearance</span>
+                  </div>
                 </div>
 
-                <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-xl">
-                  <span className="text-[10px] font-bold text-blue-800 uppercase block mb-1">
-                    2. Proctor Approved
-                  </span>
-                  <span className="text-blue-950 font-semibold text-[11px] block">
-                    Office of the Proctor
-                  </span>
-                  <span className="text-[10px] text-blue-700">Official Leave Granted</span>
+                <div className="p-3 bg-blue-50/60 border border-blue-300 rounded-xl flex items-start space-x-2.5">
+                  <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-blue-800 uppercase block leading-tight">
+                      2. Proctor Approved
+                    </span>
+                    <span className="text-blue-950 font-bold text-[11px] block mt-0.5">
+                      Office of the Proctor
+                    </span>
+                    <span className="text-[9.5px] text-blue-700">Attendance Granted</span>
+                  </div>
                 </div>
               </div>
 

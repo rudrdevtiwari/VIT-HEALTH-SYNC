@@ -166,20 +166,42 @@ export default function MedicalCertificateModal({ log, onClose }: CertificateMod
               </div>
             </div>
 
-            {/* Official Digital Stamps */}
-            <div className="flex items-center space-x-4">
-              {/* Doctor Stamp */}
-              <div className="text-center p-2.5 border-2 border-dashed border-emerald-500 rounded-xl bg-emerald-50/40">
-                <div className="text-[9px] font-bold text-emerald-800 uppercase tracking-widest">DOCTOR VERIFIED</div>
-                <div className="text-[11px] font-extrabold text-emerald-950 mt-0.5">Campus Health Center</div>
-                <div className="text-[9px] text-emerald-700">Digital Authenticity Confirmed</div>
+            {/* Official Digital Stamps - Round Solid-Line Institutional Seals */}
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              {/* Doctor Stamp - Circular Seal */}
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-emerald-600 border-solid p-1 flex items-center justify-center shrink-0 shadow-sm bg-white">
+                <div className="w-full h-full rounded-full border border-emerald-500 border-solid flex flex-col items-center justify-center p-1 text-center bg-emerald-50/50">
+                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
+                    <CheckCircle2 className="w-4 h-4 text-white stroke-[2.5]" />
+                  </div>
+                  <span className="text-[7.5px] sm:text-[8px] font-black tracking-wider text-emerald-800 uppercase leading-tight">
+                    DOCTOR VERIFIED
+                  </span>
+                  <span className="text-[9px] sm:text-[10px] font-extrabold text-emerald-950 leading-tight mt-0.5">
+                    Campus Health Center
+                  </span>
+                  <span className="text-[7px] sm:text-[7.5px] font-bold text-emerald-700 tracking-tight leading-none mt-0.5">
+                    VIT Bhopal University
+                  </span>
+                </div>
               </div>
 
-              {/* Proctor Stamp */}
-              <div className="text-center p-2.5 border-2 border-dashed border-blue-600 rounded-xl bg-blue-50/40">
-                <div className="text-[9px] font-bold text-blue-800 uppercase tracking-widest">ACADEMIC APPROVAL</div>
-                <div className="text-[11px] font-extrabold text-blue-950 mt-0.5">Office of the Proctor</div>
-                <div className="text-[9px] text-blue-700">Attendance Granted</div>
+              {/* Proctor Stamp - Circular Seal */}
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-blue-600 border-solid p-1 flex items-center justify-center shrink-0 shadow-sm bg-white">
+                <div className="w-full h-full rounded-full border border-blue-500 border-solid flex flex-col items-center justify-center p-1 text-center bg-blue-50/50">
+                  <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
+                    <CheckCircle2 className="w-4 h-4 text-white stroke-[2.5]" />
+                  </div>
+                  <span className="text-[7.5px] sm:text-[8px] font-black tracking-wider text-blue-800 uppercase leading-tight">
+                    ACADEMIC APPROVAL
+                  </span>
+                  <span className="text-[9px] sm:text-[10px] font-extrabold text-blue-950 leading-tight mt-0.5">
+                    Office of the Proctor
+                  </span>
+                  <span className="text-[7px] sm:text-[7.5px] font-bold text-blue-700 tracking-tight leading-none mt-0.5">
+                    Attendance Granted
+                  </span>
+                </div>
               </div>
             </div>
 
