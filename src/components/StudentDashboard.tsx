@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, FileText, CheckCircle2, Clock, AlertTriangle, Calendar, PlusCircle, FilePlus2, XCircle, History, Upload, Paperclip } from 'lucide-react';
+import { Activity, FileText, CheckCircle2, Clock, AlertTriangle, Calendar, PlusCircle, FilePlus2, XCircle, History, Upload, Paperclip, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 import HealthTimeline from './HealthTimeline';
 import LeaveStatusStepper from './LeaveStatusStepper';
+import MedicalCertificateModal from './MedicalCertificateModal';
 import { fetchWithAuth } from '../lib/api';
 
 type TabType = 'active' | 'leave' | 'history';
@@ -12,6 +13,7 @@ export default function StudentDashboard() {
   const [activeLog, setActiveLog] = useState<any>(null);
   const [historyLogs, setHistoryLogs] = useState<any[]>([]);
   const [leaveRequests, setLeaveRequests] = useState<any[]>([]);
+  const [selectedCertificate, setSelectedCertificate] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
   const [updateText, setUpdateText] = useState('');
@@ -22,6 +24,7 @@ export default function StudentDashboard() {
   const [leaveReason, setLeaveReason] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [attachedFile, setAttachedFile] = useState<{ name: string; size: string } | null>(null);
   
   const todayDate = new Date().toISOString().split('T')[0];
 
@@ -54,6 +57,7 @@ export default function StudentDashboard() {
             status: log.leaveStatus,
             appliedDate: log.createdAt,
             rejectionReason: log.rejectionReason,
+            attachmentName: log.attachmentName,
             doctorNote: log.timeline.find((t:any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note
           }));
         
@@ -122,7 +126,12 @@ export default function StudentDashboard() {
     try {
       const updatedLog = await fetchWithAuth(`/leave/apply/${activeLog._id}`, {
         method: 'POST',
-        body: JSON.stringify({ startDate, endDate, reason: leaveReason })
+        body: JSON.stringify({
+          startDate,
+          endDate,
+          reason: leaveReason,
+          attachmentName: attachedFile?.name
+        })
       });
 
       setActiveLog(updatedLog);
@@ -137,7 +146,8 @@ export default function StudentDashboard() {
         endDate: new Date(updatedLog.leaveEndDate).toLocaleDateString(),
         status: updatedLog.leaveStatus,
         appliedDate: updatedLog.createdAt,
-        rejectionReason: updatedLog.rejectionReason
+        rejectionReason: updatedLog.rejectionReason,
+        attachmentName: updatedLog.attachmentName
       };
 
       setLeaveRequests((prev) => {
@@ -150,6 +160,7 @@ export default function StudentDashboard() {
       setLeaveReason('');
       setStartDate('');
       setEndDate('');
+      setAttachedFile(null);
       setActiveTab('leave');
       toast.success('Medical leave request submitted successfully.');
     } catch (error) {
@@ -233,6 +244,14 @@ export default function StudentDashboard() {
                       className="flex items-center px-4 py-2 bg-white text-teal-700 rounded-xl text-sm font-bold hover:bg-teal-50 transition-colors shadow-sm border border-teal-100"
                     >
                       <PlusCircle className="w-4 h-4 mr-2" /> Apply Leave
+                    </button>
+                  )}
+                  {activeLog.leaveStatus === 'proctor_approved' && (
+                    <button 
+                      onClick={() => setSelectedCertificate(activeLog)}
+                      className="flex items-center px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                    >
+                      <Printer className="w-3.5 h-3.5 mr-1.5" /> Print Gate Pass
                     </button>
                   )}
                   <span className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-teal-100 text-teal-700 shadow-sm">
@@ -411,22 +430,55 @@ export default function StudentDashboard() {
 
                 {/* File Upload Section */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Supporting Documents</label>
-                  <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-300 border-dashed rounded-xl hover:border-teal-400 hover:bg-teal-50/30 transition-all cursor-pointer group">
-                    <div className="space-y-2 text-center flex flex-col items-center">
-                      <div className="w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Upload className="w-6 h-6" />
+                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">
+                    Supporting Documents / Outside Medical Prescription (Optional)
+                  </label>
+                  {attachedFile ? (
+                    <div className="flex items-center justify-between p-4 bg-teal-50 border border-teal-200 rounded-xl">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-9 h-9 rounded-lg bg-teal-600 text-white flex items-center justify-center">
+                          <Paperclip className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-teal-900">{attachedFile.name}</p>
+                          <p className="text-[10px] text-teal-600 font-mono">{attachedFile.size} · Attached</p>
+                        </div>
                       </div>
-                      <div className="flex text-sm text-slate-600 mt-2">
-                        <span className="relative cursor-pointer bg-transparent rounded-md font-medium text-teal-600 hover:text-teal-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-teal-500">
-                          <span>Upload a file</span>
-                          <input id="file-upload" name="file-upload" type="file" className="sr-only" />
-                        </span>
-                        <p className="pl-1">or drag and drop</p>
-                      </div>
-                      <p className="text-xs text-slate-500 text-center">Prescriptions, lab reports, or doctor's notes (PDF, JPG, PNG)</p>
+                      <button
+                        type="button"
+                        onClick={() => setAttachedFile(null)}
+                        className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline px-2 py-1"
+                      >
+                        Remove
+                      </button>
                     </div>
-                  </div>
+                  ) : (
+                    <label className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-300 border-dashed rounded-xl hover:border-teal-400 hover:bg-teal-50/30 transition-all cursor-pointer group block">
+                      <div className="space-y-2 text-center flex flex-col items-center">
+                        <div className="w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <Upload className="w-6 h-6" />
+                        </div>
+                        <div className="text-sm text-slate-600 mt-2">
+                          <span className="font-semibold text-teal-600 group-hover:underline">Click to attach file</span>
+                          <span className="text-slate-400"> (PDF, JPG, PNG)</span>
+                        </div>
+                        <p className="text-xs text-slate-400">Outside hospital slip, lab report, or diagnostic certificate</p>
+                      </div>
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            const f = e.target.files[0];
+                            const kb = Math.round(f.size / 1024);
+                            setAttachedFile({ name: f.name, size: `${kb} KB` });
+                            toast.success(`Attached ${f.name}`);
+                          }
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <div className="pt-4 border-t border-slate-100">
@@ -490,6 +542,27 @@ export default function StudentDashboard() {
                           <LeaveStatusStepper status={request.status} />
                         </div>
 
+                        {request.status === 'proctor_approved' && (
+                          <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 via-teal-50 to-indigo-50 border border-blue-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow">
+                                <Printer className="w-5 h-5" />
+                              </div>
+                              <div>
+                                <h4 className="text-sm font-extrabold text-blue-900">Official Medical Exit Pass Generated</h4>
+                                <p className="text-xs text-blue-700">Digital verification QR code & institutional clearance ready</p>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => setSelectedCertificate(request)}
+                              className="w-full sm:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition-colors flex items-center justify-center space-x-1.5 shrink-0"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                              <span>View & Print Gate Pass</span>
+                            </button>
+                          </div>
+                        )}
+
                         {request.status === 'rejected' && request.rejectionReason && (
                           <div className="bg-red-50 border border-red-100 p-4 rounded-xl mb-6">
                             <h4 className="text-xs font-bold text-red-800 uppercase tracking-widest mb-1">Rejection Reason:</h4>
@@ -501,6 +574,12 @@ export default function StudentDashboard() {
                           <div className="bg-slate-50 p-4 rounded-xl">
                             <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 border-b border-slate-200 pb-2">My Reason</h4>
                             <p className="text-slate-800 text-sm leading-relaxed">{request.reason}</p>
+                            {request.attachmentName && (
+                              <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center gap-1.5 text-xs text-teal-700 font-semibold">
+                                <Paperclip className="w-3.5 h-3.5" />
+                                <span>Attached: {request.attachmentName}</span>
+                              </div>
+                            )}
                           </div>
                           {request.doctorNote && (
                             <div className="bg-teal-50 p-4 rounded-xl">
@@ -570,6 +649,14 @@ export default function StudentDashboard() {
             </div>
           )}
         </div>
+      )}
+
+      {/* Official Certificate & Gate Pass Modal */}
+      {selectedCertificate && (
+        <MedicalCertificateModal
+          log={selectedCertificate}
+          onClose={() => setSelectedCertificate(null)}
+        />
       )}
     </div>
   );

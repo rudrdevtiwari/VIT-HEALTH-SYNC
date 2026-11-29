@@ -30,6 +30,7 @@ export type MedicalLeaveRequest = {
   startDate: string;
   endDate: string;
   status: LeaveStatus;
+  attachmentName?: string;
   doctorNote?: string;
   proctorNote?: string;
   rejectionReason?: string;

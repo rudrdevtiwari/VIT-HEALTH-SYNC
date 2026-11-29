@@ -9,7 +9,8 @@ import {
   Calendar, 
   Search,
   ChevronRight,
-  MessageSquare
+  MessageSquare,
+  Paperclip
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MedicalLeaveRequest, LeaveStatus } from '../lib/mockData';
@@ -109,12 +110,21 @@ export default function ApproverDashboard({ role, requests, onAction }: Approver
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-slate-900 flex items-center">
-                        <Calendar className="w-4 h-4 mr-1 text-slate-400" />
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-slate-900 flex items-center font-medium">
+                        <Calendar className="w-4 h-4 mr-1 text-slate-400 flex-shrink-0" />
                         {request.startDate} to {request.endDate}
                       </div>
-                      <div className="text-xs text-slate-500 mt-1">Applied: {new Date(request.appliedDate).toLocaleDateString()}</div>
+                      <div className="text-xs text-slate-500 mt-1">Reason: <span className="text-slate-700 italic">"{request.reason || 'Medical grounds'}"</span></div>
+                      {request.attachmentName && (
+                        <div className="mt-1.5 flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            <Paperclip className="w-3 h-3 text-blue-600" />
+                            Outside Doc: {request.attachmentName}
+                          </span>
+                        </div>
+                      )}
+                      <div className="text-[11px] text-slate-400 mt-1">Applied: {new Date(request.appliedDate).toLocaleDateString()}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex flex-col space-y-1">

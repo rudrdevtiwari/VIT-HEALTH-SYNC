@@ -35,6 +35,7 @@ export default function FacultyDashboard() {
           startDate: new Date(log.leaveStartDate).toLocaleDateString(),
           endDate: new Date(log.leaveEndDate).toLocaleDateString(),
           status: log.leaveStatus,
+          attachmentName: log.attachmentName,
           appliedDate: log.createdAt,
           rejectionReason: log.rejectionReason,
           doctorNote: log.timeline.find((t: any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note

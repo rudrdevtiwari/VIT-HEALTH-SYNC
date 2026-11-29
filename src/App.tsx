@@ -7,6 +7,7 @@ import DoctorDashboard from './components/DoctorDashboard';
 import FacultyDashboard from './components/FacultyDashboard';
 import ParentDashboard from './components/ParentDashboard';
 import AdminDashboard from './components/AdminDashboard';
+import GatePassVerification from './components/GatePassVerification';
 import LoginComponents from './components/LoginComponents';
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/parent"  element={userRole === 'parent'  ? <ParentDashboard />  : <Navigate to="/login" replace />} />
             <Route path="/faculty" element={userRole === 'faculty' ? <FacultyDashboard /> : <Navigate to="/login" replace />} />
             <Route path="/admin"   element={userRole === 'admin'   ? <AdminDashboard />   : <Navigate to="/login" replace />} />
+            <Route path="/verify-pass/:id" element={<GatePassVerification />} />
             <Route path="*" element={<Navigate to={userRole ? `/${userRole}` : "/login"} replace />} />
           </Routes>
         </main>

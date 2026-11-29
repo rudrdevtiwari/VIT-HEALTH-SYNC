@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShieldCheck, Users, Stethoscope, GraduationCap, BookOpen,
   Search, Plus, Edit2, Trash2, CheckCircle2, XCircle, AlertCircle,
-  Activity, Clock, RefreshCw, X, ShieldAlert, Heart
+  Activity, Clock, RefreshCw, X, ShieldAlert, Heart, Download
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchWithAuth } from '../lib/api';
+import { exportToCsv } from '../lib/exportCsv';
 
 interface UserItem {
   _id: string;
@@ -230,6 +231,39 @@ export default function AdminDashboard() {
     });
   };
 
+  const handleExportUsers = () => {
+    const formatted = users.map(u => ({
+      Name: u.name,
+      Role: u.role,
+      Identifier: u.regNo || u.empId || u.email || '',
+      HostelBlock: u.block || '',
+      DOB: u.dob || '',
+      AssignedProctor: u.assignedProctor || '',
+      LinkedStudent: u.linkedStudent || '',
+      CreatedDate: new Date(u.createdAt).toLocaleDateString()
+    }));
+    exportToCsv(`VIT_Bhopal_Users_${new Date().toISOString().slice(0, 10)}`, formatted);
+    toast.success('Users exported to CSV successfully');
+  };
+
+  const handleExportLogs = () => {
+    const formatted = logs.map(l => ({
+      StudentName: l.studentName,
+      StudentID: l.studentId,
+      HostelBlock: l.studentBlock,
+      Illness: l.illness,
+      Diagnosis: l.diagnosis,
+      Prescription: l.prescription,
+      Status: l.status,
+      LeaveStatus: l.leaveStatus || 'none',
+      LeaveStart: l.leaveStartDate ? new Date(l.leaveStartDate).toLocaleDateString() : '',
+      LeaveEnd: l.leaveEndDate ? new Date(l.leaveEndDate).toLocaleDateString() : '',
+      CreatedDate: new Date(l.createdAt).toLocaleDateString()
+    }));
+    exportToCsv(`VIT_Bhopal_Medical_Audit_Report_${new Date().toISOString().slice(0, 10)}`, formatted);
+    toast.success('Medical logs exported to CSV successfully');
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
@@ -280,6 +314,13 @@ export default function AdminDashboard() {
           </div>
         </div>
         <div className="flex items-center space-x-3">
+          <button
+            onClick={activeTab === 'users' ? handleExportUsers : handleExportLogs}
+            className="flex items-center space-x-1.5 bg-purple-600/60 hover:bg-purple-600 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors border border-purple-400/40 shadow-sm"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export CSV</span>
+          </button>
           <button
             onClick={() => { resetForm(); setShowAddModal(true); }}
             className="flex items-center space-x-2 bg-white text-purple-700 px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-purple-50 transition-colors shadow"

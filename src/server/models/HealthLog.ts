@@ -30,6 +30,8 @@ const healthLogSchema = new mongoose.Schema({
   leaveStartDate: { type: Date },
   leaveEndDate: { type: Date },
   leaveReason: { type: String },
+  attachmentName: { type: String },
+  attachmentType: { type: String },
   leaveStatus: { type: String, enum: ['none', 'applied', 'doctor_verified', 'proctor_approved', 'rejected'], default: 'none' },
   rejectionReason: { type: String }
 }, { timestamps: true });

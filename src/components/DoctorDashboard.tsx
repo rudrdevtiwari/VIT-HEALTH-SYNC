@@ -3,12 +3,13 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import {
   AlertTriangle, Users, ShieldAlert, MapPin, CheckCircle2, Activity,
   Clock, FileText, FilePlus2, Folders, TrendingUp, ChevronRight,
-  XCircle, AlertCircle, Loader2, BellOff
+  XCircle, AlertCircle, Loader2, BellOff, Download
 } from 'lucide-react';
 import { toast } from 'sonner';
 import DoctorEntryForm from './DoctorEntryForm';
 import ApproverDashboard from './ApproverDashboard';
 import { fetchWithAuth } from '../lib/api';
+import { exportToCsv } from '../lib/exportCsv';
 
 type Tab = 'new-log' | 'cases' | 'trends';
 type CaseFilter = 'active' | 'closed';
@@ -49,6 +50,7 @@ export default function DoctorDashboard() {
           startDate: log.leaveStartDate ? new Date(log.leaveStartDate).toLocaleDateString() : '-',
           endDate: log.leaveEndDate ? new Date(log.leaveEndDate).toLocaleDateString() : '-',
           status: log.leaveStatus,
+          attachmentName: log.attachmentName,
           appliedDate: log.createdAt,
           rejectionReason: log.rejectionReason,
           doctorNote: log.timeline?.find((t: any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note
@@ -74,6 +76,25 @@ export default function DoctorDashboard() {
       setOutbreakLoading(false);
     }
   }, []);
+
+  const handleExportCsv = () => {
+    const formatted = allLogs.map(l => ({
+      StudentName: l.studentName,
+      StudentID: l.studentId,
+      HostelBlock: l.studentBlock,
+      Illness: l.illness,
+      Diagnosis: l.diagnosis,
+      Prescription: l.prescription,
+      Duration: l.expectedDuration || '',
+      Status: l.status,
+      LeaveStatus: l.leaveStatus || 'none',
+      LeaveStart: l.leaveStartDate ? new Date(l.leaveStartDate).toLocaleDateString() : '',
+      LeaveEnd: l.leaveEndDate ? new Date(l.leaveEndDate).toLocaleDateString() : '',
+      Date: new Date(l.createdAt).toLocaleDateString()
+    }));
+    exportToCsv(`VIT_Doctor_Patient_Records_${new Date().toISOString().slice(0, 10)}`, formatted);
+    toast.success('Patient medical records exported to CSV');
+  };
 
   const acknowledgeAlert = async (illness: string, block: string) => {
     const key = `${illness}__${block}`;
@@ -150,18 +171,27 @@ export default function DoctorDashboard() {
           <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Doctor Dashboard</h1>
           <p className="text-slate-500 text-sm mt-1">Medical entries, case tracking, and campus health monitoring.</p>
         </div>
-        {hasOutbreakAlert && (() => {
-          const first = outbreakData.alerts.find((a: any) => !a.acknowledged);
-          return first ? (
-            <div className="flex items-center space-x-3 px-5 py-3 rounded-xl border shadow-sm bg-red-50 border-red-200 text-red-700 ring-2 ring-red-100">
-              <ShieldAlert className="w-6 h-6 animate-pulse" />
-              <div>
-                <p className="font-bold text-sm uppercase tracking-wider">Outbreak Alert Active</p>
-                <p className="text-xs font-semibold opacity-80">{first.count} {first.illness} cases in {first.block}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={handleExportCsv}
+            className="flex items-center space-x-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm"
+          >
+            <Download className="w-3.5 h-3.5 text-teal-600" />
+            <span>Export Registry (CSV)</span>
+          </button>
+          {hasOutbreakAlert && (() => {
+            const first = outbreakData.alerts.find((a: any) => !a.acknowledged);
+            return first ? (
+              <div className="flex items-center space-x-3 px-5 py-3 rounded-xl border shadow-sm bg-red-50 border-red-200 text-red-700 ring-2 ring-red-100">
+                <ShieldAlert className="w-6 h-6 animate-pulse" />
+                <div>
+                  <p className="font-bold text-sm uppercase tracking-wider">Outbreak Alert Active</p>
+                  <p className="text-xs font-semibold opacity-80">{first.count} {first.illness} cases in {first.block}</p>
+                </div>
               </div>
-            </div>
-          ) : null;
-        })()}
+            ) : null;
+          })()}
+        </div>
       </div>
 
       {/* Stats Row */}

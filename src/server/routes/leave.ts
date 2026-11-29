@@ -7,7 +7,7 @@ const router = express.Router();
 // Student: Apply for leave
 router.post('/apply/:logId', protect(['student']), async (req: AuthRequest, res) => {
   try {
-    const { startDate, endDate, reason } = req.body;
+    const { startDate, endDate, reason, attachmentName } = req.body;
     const log = await HealthLog.findById(req.params.logId);
     
     if (!log) return res.status(404).json({ message: 'Log not found' });
@@ -16,6 +16,14 @@ router.post('/apply/:logId', protect(['student']), async (req: AuthRequest, res)
     log.leaveStartDate = startDate;
     log.leaveEndDate = endDate;
     log.leaveReason = reason;
+    if (attachmentName) {
+      log.attachmentName = attachmentName;
+      log.timeline.push({
+        type: 'student_update',
+        note: `Attached medical certificate: ${attachmentName}`,
+        author: req.user.name
+      });
+    }
     log.leaveStatus = 'applied';
 
     await log.save();
@@ -78,6 +86,39 @@ router.patch('/approve-proctor/:logId', protect(['faculty']), async (req: AuthRe
   } catch (error) {
     console.error('Approve leave error:', error);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Public Gate Pass Verification (No login required - for hostel security scanner)
+router.get('/verify-pass/:id', async (req, res) => {
+  try {
+    const log = await HealthLog.findById(req.params.id);
+    if (!log) {
+      return res.status(404).json({ valid: false, message: 'Invalid or forged medical pass ID. Record does not exist.' });
+    }
+
+    const isAuthorized = log.leaveStatus === 'proctor_approved';
+
+    res.json({
+      valid: true,
+      isAuthorized,
+      passId: log._id,
+      studentName: log.studentName,
+      studentId: log.studentId,
+      studentBlock: log.studentBlock,
+      illness: log.illness,
+      leaveStartDate: log.leaveStartDate,
+      leaveEndDate: log.leaveEndDate,
+      leaveStatus: log.leaveStatus,
+      doctorVerified: log.doctorVerified,
+      proctorApproved: log.proctorApproved,
+      doctorNote: log.timeline?.find((t: any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note,
+      proctorNote: log.timeline?.find((t: any) => t.type === 'doctor_entry' && t.note.includes('Leave Approved'))?.note,
+      issuedAt: log.createdAt
+    });
+  } catch (error) {
+    console.error('Verify pass error:', error);
+    res.status(500).json({ valid: false, message: 'Server verification error' });
   }
 });
 
