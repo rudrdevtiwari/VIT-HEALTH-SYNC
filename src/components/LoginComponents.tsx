@@ -15,7 +15,16 @@ type RoleType = 'student' | 'doctor' | 'parent' | 'faculty' | 'admin';
 
 export default function LoginComponents({ onLogin }: LoginProps) {
   const [selectedRole, setSelectedRole] = useState<RoleType | null>(null);
+  const [selectingRole, setSelectingRole] = useState<RoleType | null>(null);
   const navigate = useNavigate();
+
+  const handleRoleSelect = (role: RoleType) => {
+    setSelectingRole(role);
+    setTimeout(() => {
+      setSelectedRole(role);
+      setSelectingRole(null);
+    }, 220);
+  };
 
   const handleLogin = async (e: React.FormEvent, role: string) => {
     e.preventDefault();
@@ -68,6 +77,9 @@ export default function LoginComponents({ onLogin }: LoginProps) {
     textColor: string;
     btnBg: string;
     iconBg: string;
+    hoverBorder: string;
+    glowShadow: string;
+    cardGradient: string;
     icon: React.ReactNode;
   }[] = [
     {
@@ -77,8 +89,11 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       topBorder: 'border-t-4 border-blue-500',
       textColor: 'text-blue-600',
       btnBg: 'bg-blue-600 hover:bg-blue-700',
-      iconBg: 'bg-blue-50 text-blue-600',
-      icon: <GraduationCap className="w-8 h-8" />
+      iconBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
+      hoverBorder: 'hover:border-blue-400',
+      glowShadow: 'hover:shadow-blue-500/20',
+      cardGradient: 'group-hover:bg-gradient-to-b group-hover:from-blue-50/50 group-hover:to-white',
+      icon: <GraduationCap className="w-8 h-8 transition-colors duration-300" />
     },
     {
       id: 'doctor',
@@ -87,8 +102,11 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       topBorder: 'border-t-4 border-emerald-500',
       textColor: 'text-emerald-600',
       btnBg: 'bg-emerald-600 hover:bg-emerald-700',
-      iconBg: 'bg-emerald-50 text-emerald-600',
-      icon: <Stethoscope className="w-8 h-8" />
+      iconBg: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white',
+      hoverBorder: 'hover:border-emerald-400',
+      glowShadow: 'hover:shadow-emerald-500/20',
+      cardGradient: 'group-hover:bg-gradient-to-b group-hover:from-emerald-50/50 group-hover:to-white',
+      icon: <Stethoscope className="w-8 h-8 transition-colors duration-300" />
     },
     {
       id: 'faculty',
@@ -97,8 +115,11 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       topBorder: 'border-t-4 border-amber-500',
       textColor: 'text-amber-600',
       btnBg: 'bg-amber-600 hover:bg-amber-700',
-      iconBg: 'bg-amber-50 text-amber-600',
-      icon: <BookOpen className="w-8 h-8" />
+      iconBg: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white',
+      hoverBorder: 'hover:border-amber-400',
+      glowShadow: 'hover:shadow-amber-500/20',
+      cardGradient: 'group-hover:bg-gradient-to-b group-hover:from-amber-50/50 group-hover:to-white',
+      icon: <BookOpen className="w-8 h-8 transition-colors duration-300" />
     },
     {
       id: 'parent',
@@ -107,8 +128,11 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       topBorder: 'border-t-4 border-green-600',
       textColor: 'text-green-600',
       btnBg: 'bg-green-600 hover:bg-green-700',
-      iconBg: 'bg-green-50 text-green-600',
-      icon: <Users className="w-8 h-8" />
+      iconBg: 'bg-green-50 text-green-600 group-hover:bg-green-600 group-hover:text-white',
+      hoverBorder: 'hover:border-green-400',
+      glowShadow: 'hover:shadow-green-500/20',
+      cardGradient: 'group-hover:bg-gradient-to-b group-hover:from-green-50/50 group-hover:to-white',
+      icon: <Users className="w-8 h-8 transition-colors duration-300" />
     },
     {
       id: 'admin',
@@ -117,8 +141,11 @@ export default function LoginComponents({ onLogin }: LoginProps) {
       topBorder: 'border-t-4 border-purple-600',
       textColor: 'text-purple-600',
       btnBg: 'bg-purple-600 hover:bg-purple-700',
-      iconBg: 'bg-purple-50 text-purple-600',
-      icon: <ShieldCheck className="w-8 h-8" />
+      iconBg: 'bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white',
+      hoverBorder: 'hover:border-purple-400',
+      glowShadow: 'hover:shadow-purple-500/20',
+      cardGradient: 'group-hover:bg-gradient-to-b group-hover:from-purple-50/50 group-hover:to-white',
+      icon: <ShieldCheck className="w-8 h-8 transition-colors duration-300" />
     }
   ];
 
@@ -161,35 +188,66 @@ export default function LoginComponents({ onLogin }: LoginProps) {
 
         {/* 5 Clickable VTOP-Style Category Boxes */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {portalBoxes.map((box) => (
-            <div
-              key={box.id}
-              onClick={() => setSelectedRole(box.id)}
-              className={`bg-white rounded-lg p-5 shadow-sm hover:shadow-xl transition-all duration-200 cursor-pointer border border-slate-100 ${box.topBorder} flex flex-col justify-between group hover:-translate-y-1`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-2xl ${box.iconBg} transition-transform group-hover:scale-110 duration-200`}>
-                  {box.icon}
-                </div>
-                <div className="text-right">
-                  <span className={`text-base font-bold ${box.textColor} block`}>
-                    {box.title}
-                  </span>
-                  <div className="flex justify-end mt-2">
-                    <div className={`w-9 h-9 rounded-lg ${box.btnBg} text-white flex items-center justify-center shadow-sm transition-transform group-hover:translate-x-1`}>
-                      <LogIn className="w-4 h-4" />
+          {portalBoxes.map((box) => {
+            const isSelected = selectingRole === box.id;
+            return (
+              <div
+                key={box.id}
+                onClick={() => handleRoleSelect(box.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleRoleSelect(box.id);
+                  }
+                }}
+                className={`relative overflow-hidden bg-white rounded-xl p-5 shadow-sm hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer border border-slate-100 ${box.topBorder} flex flex-col justify-between group hover:-translate-y-2 hover:${box.hoverBorder} ${box.glowShadow} ${box.cardGradient} select-none ${
+                  isSelected 
+                    ? 'scale-[0.97] ring-4 ring-offset-2 ring-blue-500 shadow-xl' 
+                    : 'active:scale-[0.98]'
+                }`}
+              >
+                {/* Dynamic Glass Shimmer Sweep Effect on Hover */}
+                <div 
+                  className="absolute inset-0 -translate-x-[120%] group-hover:translate-x-[120%] transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/50 to-transparent pointer-events-none z-10" 
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <div className="flex items-start justify-between mb-4">
+                    <div className={`p-3.5 rounded-2xl ${box.iconBg} transition-all duration-300 group-hover:scale-110 group-hover:rotate-[-4deg] shadow-sm`}>
+                      {box.icon}
+                    </div>
+                    <div className="text-right flex flex-col items-end">
+                      <span className={`text-base font-bold ${box.textColor} block tracking-tight group-hover:translate-x-[-2px] transition-transform duration-200`}>
+                        {box.title}
+                      </span>
+                      <div className="mt-2.5">
+                        <div className={`w-9 h-9 rounded-xl ${box.btnBg} text-white flex items-center justify-center shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:shadow-md group-hover:translate-x-1`}>
+                          <LogIn className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                        </div>
+                      </div>
                     </div>
                   </div>
+
+                  <div className="border-t border-slate-100 pt-3">
+                    <p className="text-[11px] text-slate-500 leading-tight group-hover:text-slate-700 transition-colors duration-200">
+                      {box.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Subtle Interactive Footer Prompt */}
+                <div className="mt-3 pt-2 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:translate-y-0">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${box.textColor} flex items-center gap-1`}>
+                    Enter Portal <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform duration-200" />
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-blue-500 animate-pulse" />
                 </div>
               </div>
-
-              <div className="border-t border-slate-100 pt-3">
-                <p className="text-[11px] text-slate-500 leading-tight">
-                  {box.description}
-                </p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Bottom Section: Spotlight & Help Information */}
