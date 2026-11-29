@@ -16,22 +16,7 @@ type RoleType = 'student' | 'doctor' | 'parent' | 'faculty' | 'admin';
 export default function LoginComponents({ onLogin }: LoginProps) {
   const [selectedRole, setSelectedRole] = useState<RoleType | null>(null);
   const [selectingRole, setSelectingRole] = useState<RoleType | null>(null);
-  const [hoveredWordIndex, setHoveredWordIndex] = useState<number | null>(null);
   const navigate = useNavigate();
-
-  const headlineWords = [
-    { text: "VIT", isHighlight: false },
-    { text: "Bhopal", isHighlight: false },
-    { text: "Health", isHighlight: false },
-    { text: "Sync", isHighlight: false },
-    { text: "translates", isHighlight: false },
-    { text: "to", isHighlight: false },
-    { text: "“Centralized", isHighlight: true },
-    { text: "Digital", isHighlight: true },
-    { text: "Health", isHighlight: true },
-    { text: "on", isHighlight: true },
-    { text: "TOP”", isHighlight: true, isTop: true },
-  ];
 
   const handleRoleSelect = (role: RoleType) => {
     setSelectingRole(role);
@@ -192,62 +177,9 @@ export default function LoginComponents({ onLogin }: LoginProps) {
               />
             </div>
           </div>
-          {/* Interactive Word-by-Word Pop on Cursor Rotation & Hover */}
-          <div 
-            onMouseLeave={() => setHoveredWordIndex(null)}
-            className="flex flex-wrap justify-center items-center gap-x-2 gap-y-1 py-1 px-2 max-w-4xl mx-auto cursor-default select-none"
-          >
-            {headlineWords.map((word, i) => {
-              const isDirectlyHovered = hoveredWordIndex === i;
-              const isAdjacent = hoveredWordIndex !== null && Math.abs(hoveredWordIndex - i) === 1;
-              const isSecondAdjacent = hoveredWordIndex !== null && Math.abs(hoveredWordIndex - i) === 2;
-
-              let scale = 1;
-              let translateY = 0;
-              let zIndex = 1;
-
-              if (isDirectlyHovered) {
-                scale = 1.28;
-                translateY = -8;
-                zIndex = 30;
-              } else if (isAdjacent) {
-                scale = 1.12;
-                translateY = -4;
-                zIndex = 20;
-              } else if (isSecondAdjacent) {
-                scale = 1.04;
-                translateY = -1.5;
-                zIndex = 10;
-              }
-
-              return (
-                <span
-                  key={i}
-                  onMouseEnter={() => setHoveredWordIndex(i)}
-                  style={{
-                    transform: `translateY(${translateY}px) scale(${scale})`,
-                    zIndex,
-                    transition: 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease, filter 0.2s ease',
-                  }}
-                  className={`inline-block font-extrabold tracking-tight text-2xl sm:text-3xl transition-colors duration-200 ${
-                    word.isHighlight 
-                      ? (isDirectlyHovered 
-                          ? 'text-indigo-600 drop-shadow-[0_8px_16px_rgba(79,70,229,0.35)] font-black' 
-                          : isAdjacent 
-                            ? 'text-blue-600 font-extrabold' 
-                            : 'text-[#1a56db]')
-                      : (isDirectlyHovered 
-                          ? 'text-blue-600 drop-shadow-[0_8px_16px_rgba(37,99,235,0.3)] font-black' 
-                          : isAdjacent 
-                            ? 'text-blue-500 font-extrabold' 
-                            : 'text-[#1a56db]')
-                  } ${word.isTop ? 'underline decoration-blue-400 decoration-2 underline-offset-4' : ''}`}
-                >
-                  {word.text}
-                </span>
-              );
-            })}
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1a56db] tracking-tight">
+            VIT Bhopal Health Sync translates to &ldquo;Centralized Digital Health on TOP&rdquo;
+          </h1>
           <p className="text-slate-600 text-xs sm:text-sm max-w-3xl mx-auto leading-relaxed">
             A digital initiative by the institute facilitating Students, Doctors, Faculty, Parents, and Administrators
             to access and process Medical Logs, Authenticated Leaves, and Health Surveillance at one common platform.
