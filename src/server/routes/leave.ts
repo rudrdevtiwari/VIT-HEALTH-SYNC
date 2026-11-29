@@ -1,13 +1,14 @@
 import express from 'express';
 import { protect, AuthRequest } from '../middleware/auth.ts';
 import { HealthLog } from '../models/HealthLog.ts';
+import { User } from '../models/User.ts';
 
 const router = express.Router();
 
-// Student: Apply for leave
+// Student: Apply for leave on existing active log
 router.post('/apply/:logId', protect(['student']), async (req: AuthRequest, res) => {
   try {
-    const { startDate, endDate, reason, attachmentName } = req.body;
+    const { startDate, endDate, reason, attachmentName, attachmentData } = req.body;
     const log = await HealthLog.findById(req.params.logId);
     
     if (!log) return res.status(404).json({ message: 'Log not found' });
@@ -18,6 +19,7 @@ router.post('/apply/:logId', protect(['student']), async (req: AuthRequest, res)
     log.leaveReason = reason;
     if (attachmentName) {
       log.attachmentName = attachmentName;
+      if (attachmentData) log.attachmentData = attachmentData;
       log.timeline.push({
         type: 'student_update',
         note: `Attached medical certificate: ${attachmentName}`,
@@ -31,6 +33,59 @@ router.post('/apply/:logId', protect(['student']), async (req: AuthRequest, res)
   } catch (error) {
     console.error('Apply leave error:', error);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Student: Submit Outside Hospital Medical Certificate & Apply Leave Directly
+router.post('/outside-hospital', protect(['student']), async (req: AuthRequest, res) => {
+  try {
+    const { 
+      illness, 
+      hospitalName, 
+      externalDoctorName, 
+      startDate, 
+      endDate, 
+      reason, 
+      attachmentName, 
+      attachmentData 
+    } = req.body;
+
+    // Fetch student profile for hostel block
+    const userDoc = await User.findById(req.user.id);
+    const studentBlock = userDoc?.block || 'Hostel Block 1';
+
+    const newLog = new HealthLog({
+      studentId: req.user.identifier,
+      studentName: req.user.name,
+      studentBlock,
+      illness: illness || 'Outside Medical Treatment',
+      diagnosis: `External hospital consultation at ${hospitalName || 'Private Hospital'}${externalDoctorName ? ` by Dr. ${externalDoctorName}` : ''}.`,
+      prescription: 'Refer to attached external hospital prescription & discharge documents.',
+      expectedDuration: 'As advised by outside physician',
+      status: 'active',
+      isOutsideHospital: true,
+      hospitalName: hospitalName || 'Outside Hospital',
+      externalDoctorName: externalDoctorName || '',
+      leaveStartDate: startDate,
+      leaveEndDate: endDate,
+      leaveReason: reason || 'Medical treatment at outside hospital',
+      attachmentName: attachmentName || 'Outside_Hospital_Certificate',
+      attachmentData: attachmentData || '',
+      leaveStatus: 'applied',
+      timeline: [
+        {
+          type: 'student_update',
+          note: `Uploaded outside hospital certificate from ${hospitalName || 'External Hospital'}. Awaiting campus doctor legitimacy check.`,
+          author: req.user.name
+        }
+      ]
+    });
+
+    await newLog.save();
+    res.status(201).json(newLog);
+  } catch (error) {
+    console.error('Outside hospital certificate submission error:', error);
+    res.status(500).json({ message: 'Server error submitting outside hospital certificate' });
   }
 });
 

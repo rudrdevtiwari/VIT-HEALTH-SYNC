@@ -26,12 +26,16 @@ const healthLogSchema = new mongoose.Schema({
     enum: ['none', 'applied', 'doctor_verified', 'proctor_approved', 'rejected'],
     default: 'none'
   },
-  // Leave request fields
+  // Leave request & outside hospital fields
   leaveStartDate: { type: Date },
   leaveEndDate: { type: Date },
   leaveReason: { type: String },
   attachmentName: { type: String },
   attachmentType: { type: String },
+  attachmentData: { type: String }, // Base64 data URL for preview
+  isOutsideHospital: { type: Boolean, default: false },
+  hospitalName: { type: String },
+  externalDoctorName: { type: String },
   leaveStatus: { type: String, enum: ['none', 'applied', 'doctor_verified', 'proctor_approved', 'rejected'], default: 'none' },
   rejectionReason: { type: String }
 }, { timestamps: true });

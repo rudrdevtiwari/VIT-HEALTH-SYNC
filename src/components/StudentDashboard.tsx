@@ -1,9 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, FileText, CheckCircle2, Clock, AlertTriangle, Calendar, PlusCircle, FilePlus2, XCircle, History, Upload, Paperclip, Printer } from 'lucide-react';
+import { 
+  Activity, 
+  FileText, 
+  CheckCircle2, 
+  Clock, 
+  AlertTriangle, 
+  Calendar, 
+  PlusCircle, 
+  FilePlus2, 
+  XCircle, 
+  History, 
+  Upload, 
+  Paperclip, 
+  Printer,
+  Building2,
+  ExternalLink,
+  Loader2
+} from 'lucide-react';
 import { toast } from 'sonner';
 import HealthTimeline from './HealthTimeline';
 import LeaveStatusStepper from './LeaveStatusStepper';
 import MedicalCertificateModal from './MedicalCertificateModal';
+import DocumentViewerModal from './DocumentViewerModal';
 import { fetchWithAuth } from '../lib/api';
 
 type TabType = 'active' | 'leave' | 'history';
@@ -14,17 +32,29 @@ export default function StudentDashboard() {
   const [historyLogs, setHistoryLogs] = useState<any[]>([]);
   const [leaveRequests, setLeaveRequests] = useState<any[]>([]);
   const [selectedCertificate, setSelectedCertificate] = useState<any>(null);
+  const [previewDocument, setPreviewDocument] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
   const [updateText, setUpdateText] = useState('');
   const [showUrgentAlert, setShowUrgentAlert] = useState(false);
   const [showLeaveForm, setShowLeaveForm] = useState(false);
 
-  // Leave Form State
+  // Leave Form State (for Campus Log)
   const [leaveReason, setLeaveReason] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [attachedFile, setAttachedFile] = useState<{ name: string; size: string } | null>(null);
+  const [attachedFile, setAttachedFile] = useState<{ name: string; size: string; data?: string } | null>(null);
+
+  // Outside Hospital Certificate Modal & Form State
+  const [showOutsideHospitalModal, setShowOutsideHospitalModal] = useState(false);
+  const [outsideHospitalName, setOutsideHospitalName] = useState('');
+  const [outsideDoctorName, setOutsideDoctorName] = useState('');
+  const [outsideIllness, setOutsideIllness] = useState('');
+  const [outsideStartDate, setOutsideStartDate] = useState('');
+  const [outsideEndDate, setOutsideEndDate] = useState('');
+  const [outsideReason, setOutsideReason] = useState('');
+  const [outsideAttachedFile, setOutsideAttachedFile] = useState<{ name: string; size: string; data?: string } | null>(null);
+  const [submittingOutside, setSubmittingOutside] = useState(false);
   
   const todayDate = new Date().toISOString().split('T')[0];
 
@@ -58,7 +88,10 @@ export default function StudentDashboard() {
             appliedDate: log.createdAt,
             rejectionReason: log.rejectionReason,
             attachmentName: log.attachmentName,
-            doctorNote: log.timeline.find((t:any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note
+            attachmentData: log.attachmentData,
+            hospitalName: log.hospitalName,
+            isOutsideHospital: log.isOutsideHospital,
+            doctorNote: log.timeline?.find((t:any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note
           }));
         
         setLeaveRequests(allLeaveRequests);
@@ -121,8 +154,6 @@ export default function StudentDashboard() {
     e.preventDefault();
     if (!activeLog) return;
     
-    // Future proof: Handle file upload if present
-    // For now we just show a successful submission
     try {
       const updatedLog = await fetchWithAuth(`/leave/apply/${activeLog._id}`, {
         method: 'POST',
@@ -130,14 +161,15 @@ export default function StudentDashboard() {
           startDate,
           endDate,
           reason: leaveReason,
-          attachmentName: attachedFile?.name
+          attachmentName: attachedFile?.name,
+          attachmentData: attachedFile?.data
         })
       });
 
       setActiveLog(updatedLog);
       
       const newRequest = {
-        id: updatedLog._id, // Replace with existing if updating state
+        id: updatedLog._id,
         studentRegNo: updatedLog.studentId,
         studentName: updatedLog.studentName,
         logId: updatedLog._id,
@@ -147,11 +179,12 @@ export default function StudentDashboard() {
         status: updatedLog.leaveStatus,
         appliedDate: updatedLog.createdAt,
         rejectionReason: updatedLog.rejectionReason,
-        attachmentName: updatedLog.attachmentName
+        attachmentName: updatedLog.attachmentName,
+        attachmentData: updatedLog.attachmentData,
+        hospitalName: updatedLog.hospitalName
       };
 
       setLeaveRequests((prev) => {
-        // filter out the old one if it existed for this log, and add the new one
         const filtered = prev.filter(r => r.logId !== updatedLog._id);
         return [newRequest, ...filtered];
       });
@@ -166,6 +199,47 @@ export default function StudentDashboard() {
     } catch (error) {
       console.error('Leave request error:', error);
       toast.error('Failed to submit leave request.');
+    }
+  };
+
+  const handleOutsideHospitalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!outsideHospitalName.trim() || !outsideStartDate || !outsideEndDate) {
+      toast.error('Please enter hospital name and leave duration dates.');
+      return;
+    }
+    setSubmittingOutside(true);
+    try {
+      await fetchWithAuth('/leave/outside-hospital', {
+        method: 'POST',
+        body: JSON.stringify({
+          hospitalName: outsideHospitalName,
+          externalDoctorName: outsideDoctorName,
+          illness: outsideIllness || 'Outside Medical Treatment',
+          startDate: outsideStartDate,
+          endDate: outsideEndDate,
+          reason: outsideReason || 'Medical treatment at external hospital',
+          attachmentName: outsideAttachedFile?.name || 'Outside_Hospital_Certificate',
+          attachmentData: outsideAttachedFile?.data
+        })
+      });
+
+      toast.success('Outside hospital certificate uploaded & leave application filed.');
+      setShowOutsideHospitalModal(false);
+      setOutsideHospitalName('');
+      setOutsideDoctorName('');
+      setOutsideIllness('');
+      setOutsideStartDate('');
+      setOutsideEndDate('');
+      setOutsideReason('');
+      setOutsideAttachedFile(null);
+      await fetchLogs();
+      setActiveTab('leave');
+    } catch (error: any) {
+      console.error('Outside hospital submit error:', error);
+      toast.error(error.message || 'Failed to submit outside hospital certificate.');
+    } finally {
+      setSubmittingOutside(false);
     }
   };
 
@@ -220,12 +294,23 @@ export default function StudentDashboard() {
       {activeTab === 'active' && (
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
           {!activeLog ? (
-            <div className="text-center py-16 bg-white/60 backdrop-blur-md rounded-2xl border border-slate-200 modern-shadow">
-              <div className="w-16 h-16 bg-teal-50 text-teal-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="text-center py-16 bg-white/60 backdrop-blur-md rounded-2xl border border-slate-200 modern-shadow space-y-4">
+              <div className="w-16 h-16 bg-teal-50 text-teal-500 rounded-full flex items-center justify-center mx-auto shadow-inner">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h2 className="text-xl font-bold text-slate-800">No Active Medical Logs</h2>
-              <p className="text-slate-500 mt-2">You are currently marked as healthy. Stay well!</p>
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">No Active Campus Medical Logs</h2>
+                <p className="text-slate-500 mt-1 text-sm">You are currently marked as healthy in the campus health registry.</p>
+              </div>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowOutsideHospitalModal(true)}
+                  className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-xl text-sm font-bold shadow-md transition-all active:scale-95"
+                >
+                  <Building2 className="w-4 h-4 mr-2" /> Upload Outside Hospital Certificate
+                </button>
+              </div>
             </div>
           ) : (
             <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-white shadow-xl overflow-hidden">
@@ -471,7 +556,15 @@ export default function StudentDashboard() {
                           if (e.target.files && e.target.files[0]) {
                             const f = e.target.files[0];
                             const kb = Math.round(f.size / 1024);
-                            setAttachedFile({ name: f.name, size: `${kb} KB` });
+                            const reader = new FileReader();
+                            reader.onload = (ev) => {
+                              setAttachedFile({ 
+                                name: f.name, 
+                                size: `${kb} KB`,
+                                data: ev.target?.result as string
+                              });
+                            };
+                            reader.readAsDataURL(f);
                             toast.success(`Attached ${f.name}`);
                           }
                         }}
@@ -490,24 +583,42 @@ export default function StudentDashboard() {
             </div>
           ) : (
             <>
-              {(!activeLog?.leaveStatus || activeLog?.leaveStatus === 'none') && activeLog && (
-                <div className="flex justify-end mb-4">
+              <div className="flex flex-wrap items-center justify-end gap-3 mb-4">
+                <button 
+                  type="button"
+                  onClick={() => setShowOutsideHospitalModal(true)}
+                  className="flex items-center px-4 py-2.5 bg-white border border-teal-200 text-teal-800 rounded-xl text-sm font-bold hover:bg-teal-50 transition-colors shadow-sm"
+                >
+                  <Building2 className="w-4 h-4 mr-2 text-teal-600" /> Upload Outside Hospital Certificate
+                </button>
+                {(!activeLog?.leaveStatus || activeLog?.leaveStatus === 'none') && activeLog && (
                   <button 
                     onClick={() => setShowLeaveForm(true)}
                     className="flex items-center px-5 py-2.5 bg-teal-600 text-white rounded-xl text-sm font-bold hover:bg-teal-700 transition-colors shadow-md"
                   >
-                    <PlusCircle className="w-4 h-4 mr-2" /> New Application
+                    <PlusCircle className="w-4 h-4 mr-2" /> Campus Medical Leave
                   </button>
-                </div>
-              )}
+                )}
+              </div>
               
               {leaveRequests.length === 0 ? (
-                <div className="text-center py-20 bg-white/60 backdrop-blur-md rounded-2xl border border-slate-200">
-                  <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="text-center py-20 bg-white/60 backdrop-blur-md rounded-2xl border border-slate-200 space-y-3">
+                  <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
                     <FileText className="w-8 h-8" />
                   </div>
-                  <h3 className="text-lg font-semibold text-slate-700">No Leave Requests</h3>
-                  <p className="text-slate-500 text-sm mt-1">You haven't applied for any medical leaves yet.</p>
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-700">No Leave Requests</h3>
+                    <p className="text-slate-500 text-sm mt-1">You haven't applied for any medical leaves yet.</p>
+                  </div>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowOutsideHospitalModal(true)}
+                      className="inline-flex items-center px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                    >
+                      <Building2 className="w-3.5 h-3.5 mr-1.5" /> Upload Outside Hospital Certificate
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -572,12 +683,36 @@ export default function StudentDashboard() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="bg-slate-50 p-4 rounded-xl">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 border-b border-slate-200 pb-2">My Reason</h4>
+                            <div className="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                              <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">My Reason</h4>
+                              {request.hospitalName && (
+                                <span className="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                  <Building2 className="w-3 h-3 text-blue-600" /> {request.hospitalName}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-slate-800 text-sm leading-relaxed">{request.reason}</p>
                             {request.attachmentName && (
-                              <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center gap-1.5 text-xs text-teal-700 font-semibold">
-                                <Paperclip className="w-3.5 h-3.5" />
-                                <span>Attached: {request.attachmentName}</span>
+                              <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 text-xs text-teal-700 font-semibold truncate">
+                                  <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                                  <span className="truncate">Attached: {request.attachmentName}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewDocument({
+                                    name: request.attachmentName,
+                                    data: request.attachmentData,
+                                    studentName: request.studentName,
+                                    studentRegNo: request.studentRegNo,
+                                    hospitalName: request.hospitalName || 'Outside Hospital',
+                                    illness: request.reason || 'Medical grounds',
+                                    dates: `${request.startDate} to ${request.endDate}`
+                                  })}
+                                  className="text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-lg border border-teal-200 flex items-center gap-1 shrink-0 shadow-sm transition-colors"
+                                >
+                                  <ExternalLink className="w-3 h-3 text-teal-600" /> View Doc
+                                </button>
                               </div>
                             )}
                           </div>
@@ -656,6 +791,216 @@ export default function StudentDashboard() {
         <MedicalCertificateModal
           log={selectedCertificate}
           onClose={() => setSelectedCertificate(null)}
+        />
+      )}
+
+      {/* Upload Outside Hospital Certificate Modal */}
+      {showOutsideHospitalModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200 my-8">
+            <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-teal-50 to-emerald-50">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-800">Upload Outside Hospital Certificate</h3>
+                  <p className="text-xs text-slate-500">Apply for medical leave with external clinical proof</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setShowOutsideHospitalModal(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <XCircle className="w-6 h-6" />
+              </button>
+            </div>
+
+            <form onSubmit={handleOutsideHospitalSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Hospital / Clinic Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. AIIMS Bhopal, Bansal Hospital, Chirayu Clinic"
+                  value={outsideHospitalName}
+                  onChange={(e) => setOutsideHospitalName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Attending Doctor Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Dr. Rajesh Sharma"
+                    value={outsideDoctorName}
+                    onChange={(e) => setOutsideDoctorName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Illness / Diagnosis *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Acute Dengue, Food Poisoning"
+                    value={outsideIllness}
+                    onChange={(e) => setOutsideIllness(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Leave Start Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={outsideStartDate}
+                    onChange={(e) => setOutsideStartDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Leave End Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    min={outsideStartDate}
+                    value={outsideEndDate}
+                    onChange={(e) => setOutsideEndDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Upload Certificate File */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Upload Hospital Slip / Medical Certificate *
+                </label>
+                {outsideAttachedFile ? (
+                  <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      {outsideAttachedFile.data?.startsWith('data:image/') ? (
+                        <img 
+                          src={outsideAttachedFile.data} 
+                          alt="preview" 
+                          className="w-10 h-10 object-cover rounded-lg border border-teal-300"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-teal-600 text-white flex items-center justify-center">
+                          <Paperclip className="w-5 h-5" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="text-xs font-bold text-teal-900 truncate max-w-[200px]">{outsideAttachedFile.name}</p>
+                        <p className="text-[10px] text-teal-600 font-mono">{outsideAttachedFile.size} · Ready to submit</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOutsideAttachedFile(null)}
+                      className="text-xs font-semibold text-red-500 hover:text-red-700 px-2 py-1"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex justify-center px-4 py-5 border-2 border-slate-300 border-dashed rounded-xl hover:border-teal-400 hover:bg-teal-50/30 transition-all cursor-pointer block text-center">
+                    <div className="space-y-1">
+                      <div className="w-10 h-10 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto">
+                        <Upload className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs text-slate-600 font-semibold">
+                        <span className="text-teal-600 hover:underline">Choose Hospital Slip / Certificate</span>
+                      </div>
+                      <p className="text-[11px] text-slate-400">PDF, JPG, or PNG (discharge summary, prescription)</p>
+                    </div>
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      required
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          const f = e.target.files[0];
+                          const kb = Math.round(f.size / 1024);
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            setOutsideAttachedFile({
+                              name: f.name,
+                              size: `${kb} KB`,
+                              data: ev.target?.result as string
+                            });
+                          };
+                          reader.readAsDataURL(f);
+                          toast.success(`Attached ${f.name}`);
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Reason / Remarks for Proctor
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Provide context regarding treatment, hospital admission, or physician advice..."
+                  value={outsideReason}
+                  onChange={(e) => setOutsideReason(e.target.value)}
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none resize-none"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowOutsideHospitalModal(false)}
+                  className="w-1/3 py-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingOutside}
+                  className="w-2/3 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+                >
+                  {submittingOutside ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
+                    </>
+                  ) : (
+                    'Submit Certificate'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Outside Document Preview Viewer */}
+      {previewDocument && (
+        <DocumentViewerModal
+          document={previewDocument}
+          onClose={() => setPreviewDocument(null)}
         />
       )}
     </div>

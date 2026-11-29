@@ -51,6 +51,9 @@ export default function DoctorDashboard() {
           endDate: log.leaveEndDate ? new Date(log.leaveEndDate).toLocaleDateString() : '-',
           status: log.leaveStatus,
           attachmentName: log.attachmentName,
+          attachmentData: log.attachmentData,
+          hospitalName: log.hospitalName,
+          isOutsideHospital: log.isOutsideHospital,
           appliedDate: log.createdAt,
           rejectionReason: log.rejectionReason,
           doctorNote: log.timeline?.find((t: any) => t.type === 'doctor_entry' && t.note.includes('Leave Verified'))?.note

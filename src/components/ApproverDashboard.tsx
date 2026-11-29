@@ -7,13 +7,15 @@ import {
   FileText, 
   User, 
   Calendar, 
-  Search,
-  ChevronRight,
-  MessageSquare,
-  Paperclip
+  Search, 
+  ChevronRight, 
+  MessageSquare, 
+  Paperclip,
+  ExternalLink
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MedicalLeaveRequest, LeaveStatus } from '../lib/mockData';
+import DocumentViewerModal from './DocumentViewerModal';
 
 interface ApproverDashboardProps {
   role: 'doctor' | 'proctor';
@@ -26,6 +28,7 @@ export default function ApproverDashboard({ role, requests, onAction }: Approver
   const [selectedRequest, setSelectedRequest] = useState<MedicalLeaveRequest | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectionModal, setShowRejectionModal] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<any>(null);
 
   const filteredRequests = requests.filter(r => 
     r.studentName.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -117,11 +120,27 @@ export default function ApproverDashboard({ role, requests, onAction }: Approver
                       </div>
                       <div className="text-xs text-slate-500 mt-1">Reason: <span className="text-slate-700 italic">"{request.reason || 'Medical grounds'}"</span></div>
                       {request.attachmentName && (
-                        <div className="mt-1.5 flex items-center gap-1">
+                        <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                             <Paperclip className="w-3 h-3 text-blue-600" />
                             Outside Doc: {request.attachmentName}
                           </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedDocument({
+                              name: request.attachmentName!,
+                              data: request.attachmentData,
+                              studentName: request.studentName,
+                              studentRegNo: request.studentRegNo,
+                              hospitalName: request.hospitalName || 'Outside Hospital',
+                              illness: request.reason || 'Medical grounds',
+                              dates: `${request.startDate} to ${request.endDate}`
+                            })}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors shadow-sm"
+                          >
+                            <ExternalLink className="w-3 h-3 text-teal-600" />
+                            View Doc
+                          </button>
                         </div>
                       )}
                       <div className="text-[11px] text-slate-400 mt-1">Applied: {new Date(request.appliedDate).toLocaleDateString()}</div>
@@ -270,6 +289,14 @@ export default function ApproverDashboard({ role, requests, onAction }: Approver
             </div>
           </div>
         </div>
+      )}
+
+      {/* Document Viewer Modal for Outside Hospital Documents */}
+      {selectedDocument && (
+        <DocumentViewerModal
+          document={selectedDocument}
+          onClose={() => setSelectedDocument(null)}
+        />
       )}
     </div>
   );
