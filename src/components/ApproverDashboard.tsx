@@ -238,8 +238,9 @@ export default function ApproverDashboard({ role, requests, onAction }: Approver
 
       {/* Rejection Modal */}
       {showRejectionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm">
+          <div className="min-h-full flex items-start sm:items-center justify-center p-3 sm:p-6">
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200 my-4 sm:my-8">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center">
               <h3 className="text-lg font-bold text-slate-800 flex items-center">
                 <AlertCircle className="w-5 h-5 mr-2 text-red-500" />
@@ -287,6 +288,7 @@ export default function ApproverDashboard({ role, requests, onAction }: Approver
                 Confirm Rejection
               </button>
             </div>
+          </div>
           </div>
         </div>
       )}

@@ -28,8 +28,9 @@ export default function ParentMedicalReportModal({
   const doctorName = doctorEntry?.author || 'Dr. Gauri Nandwana (MBBS, MD)';
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 print:border-none print:shadow-none print:max-w-none print:my-0">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 overflow-y-auto print:p-0 print:bg-white print:static">
+      <div className="min-h-full flex items-start sm:items-center justify-center p-3 sm:p-6">
+        <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-8 print:border-none print:shadow-none print:max-w-none print:my-0">
         
         {/* Top Control Bar (Hidden on print) */}
         <div className="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center print:hidden">
@@ -238,6 +239,7 @@ export default function ParentMedicalReportModal({
 
         </div>
 
+      </div>
       </div>
     </div>
   );

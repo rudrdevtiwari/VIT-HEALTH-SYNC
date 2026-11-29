@@ -21,8 +21,9 @@ export default function MedicalCertificateModal({ log, onClose }: CertificateMod
   const endDate = log.endDate || (log.leaveEndDate ? new Date(log.leaveEndDate).toLocaleDateString() : 'N/A');
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 print:border-none print:shadow-none print:max-w-none print:my-0">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 overflow-y-auto print:p-0 print:bg-white print:static">
+      <div className="min-h-full flex items-start sm:items-center justify-center p-3 sm:p-6">
+        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-8 print:border-none print:shadow-none print:max-w-none print:my-0">
         
         {/* Modal Action Bar (Hidden during print) */}
         <div className="bg-slate-800 text-white px-6 py-3.5 flex justify-between items-center print:hidden">
@@ -216,6 +217,7 @@ export default function MedicalCertificateModal({ log, onClose }: CertificateMod
 
         </div>
 
+      </div>
       </div>
     </div>
   );

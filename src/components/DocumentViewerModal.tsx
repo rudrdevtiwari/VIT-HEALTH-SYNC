@@ -34,8 +34,9 @@ export default function DocumentViewerModal({ document: docItem, onClose }: Docu
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 overflow-y-auto animate-in fade-in duration-200">
+      <div className="min-h-full flex items-start sm:items-center justify-center p-3 sm:p-6">
+        <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-8">
         
         {/* Top Header */}
         <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
@@ -195,6 +196,7 @@ export default function DocumentViewerModal({ document: docItem, onClose }: Docu
           </div>
         )}
 
+      </div>
       </div>
     </div>
   );

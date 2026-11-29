@@ -803,8 +803,9 @@ export default function StudentDashboard() {
 
       {/* Upload Outside Hospital Certificate Modal */}
       {showOutsideHospitalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200 my-8">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm">
+          <div className="min-h-full flex items-start sm:items-center justify-center p-3 sm:p-6">
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200 my-4 sm:my-8">
             <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-teal-50 to-emerald-50">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
@@ -999,6 +1000,7 @@ export default function StudentDashboard() {
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </div>
       )}
