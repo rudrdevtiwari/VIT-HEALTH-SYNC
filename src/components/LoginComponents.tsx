@@ -16,7 +16,19 @@ type RoleType = 'student' | 'doctor' | 'parent' | 'faculty' | 'admin';
 export default function LoginComponents({ onLogin }: LoginProps) {
   const [selectedRole, setSelectedRole] = useState<RoleType | null>(null);
   const [selectingRole, setSelectingRole] = useState<RoleType | null>(null);
+  const [headingTilt, setHeadingTilt] = useState({ x: 0, y: 0, active: false });
   const navigate = useNavigate();
+
+  const handleHeadingMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setHeadingTilt({ x: x * 16, y: -y * 16, active: true });
+  };
+
+  const handleHeadingMouseLeave = () => {
+    setHeadingTilt({ x: 0, y: 0, active: false });
+  };
 
   const handleRoleSelect = (role: RoleType) => {
     setSelectingRole(role);
@@ -177,9 +189,30 @@ export default function LoginComponents({ onLogin }: LoginProps) {
               />
             </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1a56db] tracking-tight">
-            VIT Bhopal Health Sync translates to &ldquo;Centralized Digital Health on TOP&rdquo;
-          </h1>
+          {/* Interactive 3D Pop & Tilt Heading on Cursor Rotation */}
+          <div 
+            onMouseMove={handleHeadingMouseMove}
+            onMouseLeave={handleHeadingMouseLeave}
+            style={{
+              transform: headingTilt.active 
+                ? `perspective(600px) rotateX(${headingTilt.y}deg) rotateY(${headingTilt.x}deg) scale(1.045)`
+                : 'perspective(600px) rotateX(0deg) rotateY(0deg) scale(1)',
+              transition: headingTilt.active 
+                ? 'transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1)' 
+                : 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              transformStyle: 'preserve-3d',
+            }}
+            className="inline-block cursor-default select-none px-4 py-1.5 rounded-2xl transition-all duration-300 group hover:drop-shadow-[0_12px_24px_rgba(26,86,219,0.18)]"
+          >
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1a56db] tracking-tight transition-all duration-300">
+              <span className="inline-block transition-transform duration-200">
+                VIT Bhopal Health Sync translates to{' '}
+              </span>
+              <span className="inline-block transition-all duration-300 text-blue-700 group-hover:text-blue-600 group-hover:scale-105 font-black drop-shadow-xs">
+                &ldquo;Centralized Digital Health on TOP&rdquo;
+              </span>
+            </h1>
+          </div>
           <p className="text-slate-600 text-xs sm:text-sm max-w-3xl mx-auto leading-relaxed">
             A digital initiative by the institute facilitating Students, Doctors, Faculty, Parents, and Administrators
             to access and process Medical Logs, Authenticated Leaves, and Health Surveillance at one common platform.
