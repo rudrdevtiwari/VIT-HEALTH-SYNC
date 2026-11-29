@@ -3,11 +3,13 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import {
   Heart, FileText, Calendar, History, TrendingUp, ChevronRight,
   CheckCircle2, XCircle, AlertCircle, MapPin, Loader2, ShieldAlert,
-  Activity, Clock
+  Activity, Clock, Printer
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchWithAuth } from '../lib/api';
 import LeaveStatusStepper from './LeaveStatusStepper';
+import ParentMedicalReportModal from './ParentMedicalReportModal';
+import MedicalCertificateModal from './MedicalCertificateModal';
 
 type Tab = 'health' | 'leaves' | 'trends';
 
@@ -28,6 +30,8 @@ export default function ParentDashboard() {
   const [loading, setLoading] = useState(true);
   const [outbreakLoading, setOutbreakLoading] = useState(false);
   const [expandedLog, setExpandedLog] = useState<string | null>(null);
+  const [selectedReport, setSelectedReport] = useState<any>(null);
+  const [selectedGatePass, setSelectedGatePass] = useState<any>(null);
 
   const user = (() => {
     try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
@@ -89,17 +93,28 @@ export default function ParentDashboard() {
 
       {/* Current Status Banner */}
       {activeLog && (
-        <div className="flex items-center gap-4 p-4 bg-orange-50 border border-orange-200 rounded-xl">
-          <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center shrink-0">
-            <Activity className="w-5 h-5 text-orange-600" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/50 border border-orange-200 rounded-2xl shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 bg-orange-100 border border-orange-200 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+              <Activity className="w-5 h-5 text-orange-600" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="font-bold text-orange-950 text-sm">Ward Currently Under Campus Medical Treatment</p>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-200 text-orange-800 uppercase tracking-wider">Active</span>
+              </div>
+              <p className="text-orange-800 text-sm mt-0.5">
+                <span className="font-semibold">{activeLog.illness}</span> — {activeLog.diagnosis}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="font-bold text-orange-900 text-sm">Currently Under Treatment</p>
-            <p className="text-orange-700 text-sm">
-              <span className="font-medium">{activeLog.illness}</span> — {activeLog.diagnosis}
-            </p>
-          </div>
-          <span className="ml-auto text-xs font-bold px-3 py-1 rounded-full bg-orange-100 text-orange-700">Active</span>
+          
+          <button
+            onClick={() => setSelectedReport(activeLog)}
+            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all shrink-0 cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" /> Download Medical Report (PDF)
+          </button>
         </div>
       )}
 
@@ -249,6 +264,24 @@ export default function ParentDashboard() {
                               </ol>
                             </div>
                           )}
+
+                          {/* Official Actions */}
+                          <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center gap-3">
+                            <button
+                              onClick={() => setSelectedReport(log)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
+                            >
+                              <Printer className="w-3.5 h-3.5" /> Download Official Medical Report (PDF)
+                            </button>
+                            {log.leaveStatus === 'proctor_approved' && (
+                              <button
+                                onClick={() => setSelectedGatePass(log)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
+                              >
+                                <Printer className="w-3.5 h-3.5" /> View Exit Gate Pass
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -312,6 +345,24 @@ export default function ParentDashboard() {
                           <p className="text-sm text-red-700">{log.rejectionReason}</p>
                         </div>
                       )}
+
+                      {/* Parent Actions */}
+                      <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                        <button
+                          onClick={() => setSelectedReport(log)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" /> Download Medical Summary
+                        </button>
+                        {log.leaveStatus === 'proctor_approved' && (
+                          <button
+                            onClick={() => setSelectedGatePass(log)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
+                          >
+                            <Printer className="w-3.5 h-3.5" /> View Exit Gate Pass
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -417,6 +468,24 @@ export default function ParentDashboard() {
           )}
         </div>
       </div>
+
+      {/* Official Medical Report Modal */}
+      {selectedReport && (
+        <ParentMedicalReportModal
+          log={selectedReport}
+          studentName={user.studentName}
+          studentRegNo={user.linkedStudent}
+          onClose={() => setSelectedReport(null)}
+        />
+      )}
+
+      {/* Official Exit Pass Modal */}
+      {selectedGatePass && (
+        <MedicalCertificateModal
+          log={selectedGatePass}
+          onClose={() => setSelectedGatePass(null)}
+        />
+      )}
     </div>
   );
 }
