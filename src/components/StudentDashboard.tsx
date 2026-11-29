@@ -254,25 +254,35 @@ export default function StudentDashboard() {
           <h1 className="text-3xl font-bold text-slate-800">Student Portal</h1>
           <p className="text-slate-500 mt-1">Manage your medical logs and leave applications.</p>
         </div>
-        <div className="flex space-x-2 p-1 bg-slate-200/50 backdrop-blur-md rounded-xl shadow-inner w-fit">
+        <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => setActiveTab('active')}
-            className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center ${activeTab === 'active' ? 'bg-white text-teal-700 modern-shadow' : 'text-slate-600 hover:text-slate-900'}`}
+            type="button"
+            onClick={() => setShowOutsideHospitalModal(true)}
+            className="flex items-center px-4 py-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
           >
-            <Activity className="w-4 h-4 mr-2" /> Active Log
+            <Building2 className="w-4 h-4 mr-2" /> Upload Outside Hospital Certificate
           </button>
-          <button
-            onClick={() => setActiveTab('leave')}
-            className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center ${activeTab === 'leave' ? 'bg-white text-teal-700 modern-shadow' : 'text-slate-600 hover:text-slate-900'}`}
-          >
-            <FileText className="w-4 h-4 mr-2" /> Leave Requests
-          </button>
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center ${activeTab === 'history' ? 'bg-white text-teal-700 modern-shadow' : 'text-slate-600 hover:text-slate-900'}`}
-          >
-            <History className="w-4 h-4 mr-2" /> History
-          </button>
+          
+          <div className="flex space-x-1 p-1 bg-slate-200/50 backdrop-blur-md rounded-xl shadow-inner w-fit">
+            <button
+              onClick={() => setActiveTab('active')}
+              className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center ${activeTab === 'active' ? 'bg-white text-teal-700 modern-shadow' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              <Activity className="w-4 h-4 mr-2" /> Active Log
+            </button>
+            <button
+              onClick={() => setActiveTab('leave')}
+              className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center ${activeTab === 'leave' ? 'bg-white text-teal-700 modern-shadow' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              <FileText className="w-4 h-4 mr-2" /> Leave Requests
+            </button>
+            <button
+              onClick={() => setActiveTab('history')}
+              className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center ${activeTab === 'history' ? 'bg-white text-teal-700 modern-shadow' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              <History className="w-4 h-4 mr-2" /> History
+            </button>
+          </div>
         </div>
       </div>
 
@@ -323,6 +333,13 @@ export default function StudentDashboard() {
                   <p className="text-base text-teal-800/80 mt-1 font-medium">Diagnosis: {activeLog.diagnosis}</p>
                 </div>
                 <div className="flex items-center gap-3">
+                  <button 
+                    type="button"
+                    onClick={() => setShowOutsideHospitalModal(true)}
+                    className="flex items-center px-3.5 py-1.5 bg-white text-teal-800 rounded-xl text-xs font-bold hover:bg-teal-50 transition-colors shadow-sm border border-teal-200 cursor-pointer"
+                  >
+                    <Building2 className="w-3.5 h-3.5 mr-1.5 text-teal-600" /> Upload Outside Doc
+                  </button>
                   {(!activeLog.leaveStatus || activeLog.leaveStatus === 'none') && (
                     <button 
                       onClick={() => { setActiveTab('leave'); setShowLeaveForm(true); }}
