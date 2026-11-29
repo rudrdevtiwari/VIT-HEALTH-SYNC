@@ -125,8 +125,21 @@ export default function LoginComponents({ onLogin }: LoginProps) {
   // ─── VIEW 1: VTOP-STYLE CLICKABLE BOXES ─────────────────────────────────────
   if (!selectedRole) {
     return (
-      <div className="max-w-7xl mx-auto space-y-8 py-4 animate-in fade-in duration-300">
-        {/* Banner Section */}
+      <div className="relative min-h-[85vh]">
+        {/* Background VIT Bhopal Logo Watermark Wallpaper */}
+        <div 
+          className="fixed inset-0 pointer-events-none flex items-center justify-center z-0 overflow-hidden" 
+          aria-hidden="true"
+        >
+          <img
+            src="/vit-bhopal-logo-transparent.png"
+            alt="VIT Bhopal Watermark"
+            className="w-[500px] sm:w-[650px] lg:w-[800px] max-w-[85vw] max-h-[85vh] object-contain opacity-[0.06] select-none"
+          />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto space-y-8 py-4 animate-in fade-in duration-300">
+          {/* Banner Section */}
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-3">
             <div className="p-3 bg-white border border-slate-100 rounded-2xl shadow-sm inline-flex items-center justify-center">
@@ -235,6 +248,7 @@ export default function LoginComponents({ onLogin }: LoginProps) {
           </div>
         </div>
       </div>
+      </div>
     );
   }
 
@@ -242,8 +256,20 @@ export default function LoginComponents({ onLogin }: LoginProps) {
   const activeBox = portalBoxes.find((b) => b.id === selectedRole);
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center py-6 animate-in fade-in duration-300">
-      <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 w-full max-w-md relative">
+    <div className="relative min-h-[75vh] flex items-center justify-center py-6 animate-in fade-in duration-300">
+      {/* Background VIT Bhopal Logo Watermark Wallpaper */}
+      <div 
+        className="fixed inset-0 pointer-events-none flex items-center justify-center z-0 overflow-hidden" 
+        aria-hidden="true"
+      >
+        <img
+          src="/vit-bhopal-logo-transparent.png"
+          alt="VIT Bhopal Watermark"
+          className="w-[450px] sm:w-[600px] lg:w-[750px] max-w-[80vw] max-h-[80vh] object-contain opacity-[0.055] select-none"
+        />
+      </div>
+
+      <div className="bg-white/95 backdrop-blur-sm p-8 rounded-2xl shadow-xl border border-slate-100 w-full max-w-md relative z-10">
         {/* Back Button */}
         <button
           onClick={() => setSelectedRole(null)}
