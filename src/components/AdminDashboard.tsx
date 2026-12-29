@@ -39,6 +39,8 @@ interface HealthLogItem {
   createdAt: string;
 }
 
+const HOSTEL_BLOCKS = Array.from({ length: 8 }, (_, i) => `Block-${i + 1}`);
+
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<'users' | 'logs' | 'outbreak'>('users');
   const [stats, setStats] = useState<any>(null);
@@ -660,13 +662,19 @@ export default function AdminDashboard() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Hostel Block</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Block-1"
+                      <select
+                        required
                         value={formData.block}
                         onChange={(e) => setFormData({ ...formData, block: e.target.value })}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none"
-                      />
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                      >
+                        <option value="">Select Hostel Block</option>
+                        {HOSTEL_BLOCKS.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -837,12 +845,21 @@ export default function AdminDashboard() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Hostel Block</label>
-                      <input
-                        type="text"
+                      <select
                         value={formData.block}
                         onChange={(e) => setFormData({ ...formData, block: e.target.value })}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none"
-                      />
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                      >
+                        <option value="">Select Hostel Block</option>
+                        {formData.block && !HOSTEL_BLOCKS.includes(formData.block) && (
+                          <option value={formData.block}>{formData.block}</option>
+                        )}
+                        {HOSTEL_BLOCKS.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">

@@ -77,34 +77,39 @@ router.post('/users', async (req: AuthRequest, res) => {
       return res.status(400).json({ message: 'Name, role, and password are required' });
     }
 
+    const cleanStr = (val: any) => (typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined);
+    const cleanRegNo = cleanStr(regNo);
+    const cleanEmpId = cleanStr(empId);
+    const cleanEmail = cleanStr(email);
+
     // Check unique constraints
-    if (role === 'student' && regNo) {
-      const existing = await User.findOne({ regNo });
-      if (existing) return res.status(400).json({ message: `Registration number ${regNo} already exists` });
+    if (role === 'student' && cleanRegNo) {
+      const existing = await User.findOne({ regNo: cleanRegNo });
+      if (existing) return res.status(400).json({ message: `Registration number ${cleanRegNo} already exists` });
     }
-    if ((role === 'doctor' || role === 'faculty' || role === 'admin') && empId) {
-      const existing = await User.findOne({ empId });
-      if (existing) return res.status(400).json({ message: `Employee ID ${empId} already exists` });
+    if ((role === 'doctor' || role === 'faculty' || role === 'admin') && cleanEmpId) {
+      const existing = await User.findOne({ empId: cleanEmpId });
+      if (existing) return res.status(400).json({ message: `Employee ID ${cleanEmpId} already exists` });
     }
-    if (email) {
-      const existing = await User.findOne({ email });
-      if (existing) return res.status(400).json({ message: `Email ${email} already exists` });
+    if (cleanEmail) {
+      const existing = await User.findOne({ email: cleanEmail });
+      if (existing) return res.status(400).json({ message: `Email ${cleanEmail} already exists` });
     }
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = new User({
-      name,
+      name: name.trim(),
       role,
       password: hashedPassword,
-      regNo: role === 'student' ? regNo : undefined,
-      block: role === 'student' ? block : undefined,
-      dob: role === 'student' ? dob : undefined,
-      assignedProctor: role === 'student' ? assignedProctor : undefined,
-      empId: (role === 'doctor' || role === 'faculty' || role === 'admin') ? empId : undefined,
-      email: (role === 'parent' || role === 'admin') ? email : undefined,
-      linkedStudent: role === 'parent' ? linkedStudent : undefined
+      regNo: role === 'student' ? cleanRegNo : undefined,
+      block: role === 'student' ? cleanStr(block) : undefined,
+      dob: role === 'student' ? cleanStr(dob) : undefined,
+      assignedProctor: role === 'student' ? cleanStr(assignedProctor) : undefined,
+      empId: (role === 'doctor' || role === 'faculty' || role === 'admin') ? cleanEmpId : undefined,
+      email: (role === 'parent' || role === 'doctor' || role === 'faculty' || role === 'admin') ? cleanEmail : undefined,
+      linkedStudent: role === 'parent' ? cleanStr(linkedStudent) : undefined
     });
 
     await newUser.save();
@@ -113,6 +118,10 @@ router.post('/users', async (req: AuthRequest, res) => {
     res.status(201).json(result);
   } catch (error: any) {
     console.error('Admin create user error:', error);
+    if (error?.code === 11000) {
+      const dupField = Object.keys(error.keyPattern || {})[0] || 'field';
+      return res.status(400).json({ message: `A user with this ${dupField} already exists` });
+    }
     res.status(500).json({ message: error.message || 'Server error' });
   }
 });
@@ -124,19 +133,42 @@ router.put('/users/:id', async (req: AuthRequest, res) => {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    if (name) user.name = name;
+    const cleanStr = (val: any) => (typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined);
+    const targetRole = role || user.role;
+
+    if (name) user.name = name.trim();
     if (role) user.role = role;
-    if (regNo !== undefined) user.regNo = regNo;
-    if (block !== undefined) user.block = block;
-    if (dob !== undefined) user.dob = dob;
-    if (assignedProctor !== undefined) user.assignedProctor = assignedProctor;
-    if (empId !== undefined) user.empId = empId;
-    if (email !== undefined) user.email = email;
-    if (linkedStudent !== undefined) user.linkedStudent = linkedStudent;
+
+    // Assign only role-relevant fields and unset empty strings so sparse unique indexes never collide on ""
+    if (targetRole === 'student') {
+      user.regNo = cleanStr(regNo);
+      user.block = cleanStr(block);
+      user.dob = cleanStr(dob);
+      user.assignedProctor = cleanStr(assignedProctor);
+      user.empId = undefined;
+      user.email = undefined;
+      user.linkedStudent = undefined;
+    } else if (targetRole === 'doctor' || targetRole === 'faculty' || targetRole === 'admin') {
+      user.empId = cleanStr(empId);
+      user.email = cleanStr(email);
+      user.regNo = undefined;
+      user.block = undefined;
+      user.dob = undefined;
+      user.assignedProctor = undefined;
+      user.linkedStudent = undefined;
+    } else if (targetRole === 'parent') {
+      user.email = cleanStr(email);
+      user.linkedStudent = cleanStr(linkedStudent);
+      user.regNo = undefined;
+      user.block = undefined;
+      user.dob = undefined;
+      user.assignedProctor = undefined;
+      user.empId = undefined;
+    }
 
     if (password && password.trim().length > 0) {
       const salt = await bcrypt.genSalt(10);
-      user.password = await bcrypt.hash(password, salt);
+      user.password = await bcrypt.hash(password.trim(), salt);
     }
 
     await user.save();
@@ -145,6 +177,10 @@ router.put('/users/:id', async (req: AuthRequest, res) => {
     res.json(result);
   } catch (error: any) {
     console.error('Admin update user error:', error);
+    if (error?.code === 11000) {
+      const dupField = Object.keys(error.keyPattern || {})[0] || 'field';
+      return res.status(400).json({ message: `A user with this ${dupField} already exists` });
+    }
     res.status(500).json({ message: error.message || 'Server error' });
   }
 });
